@@ -1,0 +1,7 @@
+# Discord support for "Text her" (messengers/service.py runs in the speech environment). It is in
+# speech/requirements.txt too, so the setup and Update_ProjectMiku.bat (./update_projectmiku.sh on Linux) install it; this
+# file installs it alone, by hand:
+#   envs\speech\Scripts\python.exe -m pip install -r messengers\requirements.txt
+#   envs/speech/bin/python -m pip install -r messengers/requirements.txt          (Linux)
+# Telegram needs nothing extra (aiohttp comes with speech/requirements.txt).
+discord.py>=2.3,<3

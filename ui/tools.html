@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100c22">
+<title>Project Miku · Tools</title>
+<link rel="stylesheet" href="/ui/miku.css">
+</head>
+<body>
+<main class="oa-main">
+  <div class="oa-page-head rv" style="--d:0">
+    <h1>Her <em>hands</em></h1>
+    <p class="sub">Give her agents and tools — Hermes Agent, nanoMuse, smart-home control, anything that speaks MCP.
+    Enable one and she knows she has it. She decides whether to use it; nothing runs until you asked and she agreed.</p>
+  </div>
+
+  <div class="oa-eyebrow rv" style="--d:1"><span>How she uses them</span><i>道具</i></div>
+  <section class="tech-card rv" style="--d:2">
+    <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-bottom:14px;">
+      <label style="display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:16px;">
+        <span class="switch"><input type="checkbox" id="toolsEnabled"><span class="track"></span></span>
+        Tools enabled
+      </label>
+      <span class="card-hint">She speaks first, as always. After she has answered, a small metered clerk call reads what you asked and what she
+      said out loud, and hands over only what she agreed to — quoting your own words as proof. She can refuse. She can't start anything on her own.</span>
+    </div>
+    <div class="form-row" data-pro>
+      <div class="field" style="max-width:200px;"><label>Clerk runs on</label>
+        <select id="clerkRole">
+          <option value="surface">surface model (cheap, default)</option>
+          <option value="deep">deep model</option>
+          <option value="reflection">reflection model</option>
+          <option value="memory_write">memory writer model</option>
+        </select>
+      </div>
+      <div class="field"><label>Max calls / turn</label><input type="number" id="limCalls" min="1" max="10" step="1"></div>
+      <div class="field"><label>Call timeout (s)</label><input type="number" id="limTimeout" min="3" max="120" step="1"></div>
+      <div class="field"><label>Job poll (s)</label><input type="number" id="limPoll" min="1" max="30" step="0.5"></div>
+    </div>
+    <div style="display:flex; gap:12px; margin-top:14px; align-items:center; flex-wrap:wrap;">
+      <button class="btn primary" id="toolsSave">Save tool settings</button>
+      <span class="card-hint">Agents report back through her: progress, questions, approval requests, the final result. An agent's approval
+      is released only by your yes in conversation or a click on the Use page — never by her.</span>
+    </div>
+  </section>
+
+  <!-- smart home: the iot server card (rendered by tools.js into #iotServer) and the plugs by hand, for everyone -->
+  <div class="oa-eyebrow rv" style="--d:3"><span>Smart Home and IoT</span><i>家</i></div>
+  <section class="tech-card rv" style="--d:4" id="iotCard">
+    <h3><span class="dot" id="iotDot"></span> Smart Home and IoT <span class="tool-sub" id="iotSub">checking…</span></h3>
+    <!-- IoT turns on only after the IoT safety statement (docs/IOT_DISCLAIMER.md) was read and accepted: tools.js -->
+    <div class="iot-safety" id="iotSafety">
+      <p><b>Safety first.</b> Miku is an AI: she can mishear, misunderstand, or switch the wrong device at the wrong
+      time, and nothing guarantees that she will not cause harm. Everything you connect is at your own risk. Connect
+      only things that are harmless if switched by mistake: never heaters, cooking appliances, locks, valves, alarms,
+      medical equipment or anything else that could cause danger.</p>
+      <div class="iot-safety-row">
+        <span id="iotConsentState">Turning IoT on shows the IoT safety statement first; IoT stays off unless you accept it.</span>
+        <button class="btn small" id="iotConsentOpen" type="button">Read the IoT safety statement</button>
+      </div>
+    </div>
+    <div id="iotServer"></div>
+    <div class="card-hint" id="iotHint" hidden></div>
+    <div class="iot-grid" id="iotDevices"></div>
+    <div class="iot-pairing">
+      <button class="btn small" id="iotPairBtn" type="button">Find new devices</button>
+      <button class="btn small danger" id="iotPairStop" type="button" hidden>Stop</button>
+      <span class="card-hint" id="iotPairNote">Put a new plug into pairing mode, then press Find.</span>
+    </div>
+    <div class="iot-events mono" id="iotEvents"></div>
+  </section>
+
+  <div class="oa-eyebrow rv" style="--d:7"><span>Agents &amp; MCP servers</span><i>接続</i></div>
+  <div id="serversBox" class="rv" style="--d:8"></div>
+
+  <section class="tech-card rv" style="--d:9" data-pro>
+    <h3>Add a server</h3>
+    <div class="form-row">
+      <div class="field" style="max-width:160px;"><label>Name</label><input type="text" id="addName" placeholder="hermes" maxlength="32"></div>
+      <div class="field" style="max-width:150px;"><label>Transport</label>
+        <select id="addTransport"><option value="stdio">stdio (local)</option><option value="http">http (remote)</option></select></div>
+      <div class="field" style="flex:2;"><label id="addTargetLabel">Command + args (first word = command)</label>
+        <input type="text" id="addTarget" class="mono" placeholder="python -m miku_agents hermes"></div>
+      <button class="btn small" id="addBtn">Add</button>
+    </div>
+    <p class="card-hint" style="margin-top:10px;">
+      Recipes — <b>Hermes Agent</b>: <code>python -m miku_agents hermes</code> (needs <code>hermes gateway</code> with its API server on; put
+      <code>HERMES_API_KEY</code> in the entry's env, see <code>servers/miku-agents/README.md</code>) ·
+      <b>nanoMuse</b>: <code>python -m miku_agents nanomuse</code> (needs <code>nanomuse serve</code>; <code>NANOMUSE_TOKEN_FILE</code> in env) ·
+      <b>Smart home</b>: <code>python -m miku_iot</code> (cwd <code>../servers/miku-iot</code>) ·
+      <b>Home Assistant</b>: http → <code>http://homeassistant.local:8123/mcp_server/sse</code> + bearer header · any other MCP server works the same way.
+      Smart-home servers (this one, Home Assistant, or any entry with <code>"kind": "iot"</code>) turn on only after you accept the IoT safety statement.
+    </p>
+    <details class="oa-details" data-pro>
+      <summary>Raw config (tools.json)</summary>
+      <div class="inner">
+        <textarea id="rawConfig" class="mono" rows="14" spellcheck="false"></textarea>
+        <p class="card-hint" style="margin-top:8px;">Keys stay in the brain and show here as
+        <code>__OPENAMIKA_KEEP_SECRET__</code>: every header, and each env var whose name says key, token, secret,
+        password or auth, or whose value looks like a key. Leave one as it is to keep it, or type the new value in its
+        place. Keep keys in env or headers: one written into args or a URL shows here as it is.</p>
+        <div style="display:flex; gap:12px; margin-top:10px;">
+          <button class="btn small" id="rawSave">Save raw config</button>
+          <span class="card-hint">Full document — env vars, headers, cwd live here.</span>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <div class="oa-eyebrow rv" style="--d:10" data-pro><span>Call log</span><i>記録</i></div>
+  <section class="tech-card rv" style="--d:11" data-pro>
+    <div class="table-scroll">
+      <table class="oa-table"><thead><tr>
+        <th>When</th><th>Tool</th><th>Arguments</th><th>Outcome</th><th>Result</th>
+      </tr></thead><tbody id="logBody"><tr><td colspan="5" class="card-hint">No tool calls yet.</td></tr></tbody></table>
+    </div>
+  </section>
+</main>
+
+<!-- The IoT safety statement (text: docs/IOT_DISCLAIMER.md via /api/build_f/iot/disclaimer). Shown before IoT can be
+     turned on, and again whenever its version changes; IoT turns on only after the box is ticked and Enable IoT pressed. -->
+<dialog class="oa-consent" id="iotConsent" aria-labelledby="iotConsentTitle" aria-describedby="iotConsentLead">
+  <div class="oa-consent-head">
+    <h2 id="iotConsentTitle">IoT safety and responsibility statement</h2>
+    <p class="oa-consent-meta"><span id="iotConsentVersion">Version …</span> · Sylesh</p>
+  </div>
+  <p class="oa-consent-lead" id="iotConsentLead">Before Miku can reach anything in your home, read this statement in
+  full. IoT stays off unless you accept it.</p>
+  <p class="oa-consent-changed" id="iotConsentChanged" hidden></p>
+  <div class="oa-consent-langs" role="group" aria-label="Language of the statement">
+    <button type="button" class="oa-consent-lang" data-lang="en" aria-pressed="true">English</button>
+    <button type="button" class="oa-consent-lang" data-lang="ja" lang="ja" aria-pressed="false">日本語</button>
+    <button type="button" class="oa-consent-lang" data-lang="zh" lang="zh-CN" aria-pressed="false">简体中文</button>
+    <span class="oa-consent-doc">docs/IOT_DISCLAIMER.md</span>
+  </div>
+  <div class="oa-consent-text" id="iotConsentText" tabindex="0" role="region" aria-label="The statement"></div>
+  <label class="oa-consent-check" id="iotConsentAccept"><input type="checkbox" id="iotConsentCheck"> I have read and accept this</label>
+  <p class="oa-consent-error" id="iotConsentError" role="alert" hidden></p>
+  <div class="oa-consent-actions">
+    <button type="button" class="btn" id="iotConsentCancel">Cancel</button>
+    <button type="button" class="btn primary" id="iotConsentEnable" disabled>Enable IoT</button>
+  </div>
+</dialog>
+
+<script src="/ui/common.js"></script>
+<script src="/ui/tools.js"></script>
+</body>
+</html>

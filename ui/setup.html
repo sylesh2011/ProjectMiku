@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100c22">
+<title>Project Miku · Setup</title>
+<link rel="stylesheet" href="/ui/miku.css">
+</head>
+<body>
+<main class="oa-main">
+  <div class="oa-page-head rv" style="--d:0">
+    <h1>Set <em>her</em> up</h1>
+    <p class="sub">Connect the pieces — speech, voice, brain, body — and shape who she is.</p>
+  </div>
+
+  <!-- health -->
+  <div class="oa-eyebrow rv" style="--d:1"><span>System health</span><i>状態</i></div>
+  <section class="tech-card rv" style="--d:2">
+    <div id="healthRows"><div class="card-hint">Checking…</div></div>
+    <div style="display:flex; gap:12px; margin-top:14px; align-items:center; flex-wrap:wrap;">
+      <button class="btn small" id="healthRefresh">Re-check</button>
+      <button class="btn small" id="meterReset" title="Start a fresh cost display period (the lifetime ledger is kept)">Reset cost meter</button>
+      <span class="card-hint">STT and the embedder run locally and are started by <code>launch.py</code>; her voice server (<code>vendor/tts-engine</code>, installed with her voice and Live2D model by <code>scripts/setup_tts.py</code>) is started by the launcher from <code>settings.json → services.tts</code>, and <code>tts_url</code> points at it. Wiping her memory and resetting her live at the bottom of this page.</span>
+    </div>
+  </section>
+
+  <!-- models -->
+  <div class="oa-eyebrow rv" style="--d:3"><span>Brain · OpenRouter models</span><i>頭脳</i></div>
+  <section class="tech-card rv" style="--d:4">
+    <p class="card-hint" style="margin-bottom:6px">
+      She thinks through four AI roles: <b>surface</b> answers instantly, <b>deep</b> is her real voice,
+      <b>reflection</b> coaches between turns, <b>memory writer</b> remembers. By default all of them run on your OpenRouter key (recommended); a local Ollama model can take any of them below.
+    </p>
+    <div class="model-summary" id="modelSummary"><span class="card-hint">Loading current models…</span></div>
+    <div class="prov-switch" id="provSwitch" style="margin:12px 0;">
+      <button type="button" class="prov" id="provOpenrouter" data-prov="openrouter"><b>OpenRouter</b><span>recommended · her tested models · a few dollars a month</span></button>
+      <button type="button" class="prov" id="provOllama" data-prov="ollama"><b>Ollama</b><span>fully local · a 27B+ model · a 32 GB GPU or a second PC</span></button>
+      <button type="button" class="prov" id="provCompat" data-prov="compat"><b>OpenAI-compatible</b><span>vLLM, llama.cpp, LM Studio or a hosted API</span></button>
+    </div>
+    <p class="card-hint" id="modelBusyNote" hidden style="margin:0 0 12px;"></p>
+    <div id="orPanel">
+      <div class="form-row" style="margin-bottom:6px;">
+        <div class="field" style="flex:2"><label>OpenRouter API key</label>
+          <input type="password" id="orKeyInput" placeholder="sk-or-v1-…" autocomplete="off"></div>
+        <button class="btn small primary" id="orKeySave">Save key</button>
+        <span class="card-hint" id="orKeyStatus">checking…</span>
+      </div>
+      <p class="card-hint" data-simple>Get a key at openrouter.ai → Keys. That's the only account Project Miku needs, and in almost all cases the better choice: her tested models, for a few dollars a month. OpenRouter is prepaid: add a few dollars of credit first (openrouter.ai/settings/credits); a chat costs about $0.002.</p>
+      <p class="card-hint" id="orBackNote" hidden>She is on Ollama right now. <button class="editorial-link" id="orBack">Switch back to the OpenRouter preset →</button></p>
+      <p class="card-hint" id="orGoneNote" hidden style="color:var(--err)"><span id="orGoneText"></span> <button class="editorial-link" id="orGoneBack">Switch back to the OpenRouter preset →</button></p>
+    </div>
+    <div id="ollamaPanel" hidden>
+      <div class="form-row" style="margin-bottom:8px;">
+        <div class="field" style="flex:2"><label>Ollama server</label>
+          <input type="text" id="olUrl" placeholder="http://127.0.0.1:11434" autocomplete="off"></div>
+        <button class="btn small" id="olDetect">Detect models</button>
+        <span class="card-hint" id="olStatus">checking…</span>
+      </div>
+      <div class="form-row" style="margin-bottom:8px;">
+        <div class="field" style="flex:2"><label>Model for all four roles</label><select id="olModel"></select></div>
+        <button class="btn small primary" id="olUse">Use this model</button>
+        <span class="card-hint" id="olNote"></span>
+      </div>
+      <p class="card-hint" id="olWarn" hidden style="color:var(--err)"></p>
+      <p class="card-hint">
+        <b>Use a model of 27B or more</b> — 70B or more gives the full, reliable experience. Smaller models may be
+        really bad: she loses her character, forgets what you told her and breaks her reply format. Install Ollama
+        from <a href="https://ollama.com" target="_blank" rel="noopener">ollama.com</a>, then
+        <code>ollama pull gemma3:27b</code> (17 GB) or <code>ollama pull qwen3:32b</code> (20 GB), press
+        <b>Detect models</b>, pick it and press <b>Use this model</b>.
+      </p>
+      <p class="card-hint">
+        <b>Memory:</b> next to the ~6 GB of her ears, memory and voice (~10 GB with her eyes), a 27B model needs about
+        19 GB of GPU memory, a 32B one about 24 GB and a 70B one 46–50 GB. One 32 GB card (RTX 5090) holds
+        <code>gemma3:27b</code> and all of her, <code>qwen3:32b</code> only with her eyes off
+        (<code>"vision": {"enabled": false}</code> in <code>settings.json</code>); a 70B model needs a 72–96 GB card.
+        With less, run Ollama on another PC (put its address above) — or stay on OpenRouter: in almost all cases it is
+        the better choice, for a few dollars a month. One model for all four roles keeps the GPU from swapping models.
+        Thinking is off for speed except in the reflection role; the context window is set to 16k so her prompts fit.
+        Her memory search already runs locally — with Ollama, nothing leaves your computer. In
+        <b>Professional</b> mode you can mix: a local model for some roles, OpenRouter for others.
+      </p>
+    </div>
+    <div id="compatPanel" hidden>
+      <div class="form-row" style="margin-bottom:8px;">
+        <div class="field" style="flex:2"><label>Server address</label>
+          <input type="text" id="compatUrl" placeholder="http://127.0.0.1:1234/v1" autocomplete="off"></div>
+        <div class="field" style="flex:2"><label>API key (only if the server asks for one)</label>
+          <input type="password" id="compatKey" placeholder="leave empty to keep the saved key" autocomplete="off"></div>
+        <button class="btn small" id="compatDetect">Detect models</button>
+        <span class="card-hint" id="compatStatus">checking…</span>
+      </div>
+      <div class="form-row" style="margin-bottom:8px;">
+        <div class="field" style="flex:2"><label>Model for all four roles</label><select id="compatModel"></select></div>
+        <button class="btn small primary" id="compatUse">Use this model</button>
+        <span class="card-hint" id="compatNote"></span>
+      </div>
+      <p class="card-hint">
+        Any server with OpenAI's <code>/v1/chat/completions</code> and <code>/v1/models</code>: vLLM
+        (<code>http://127.0.0.1:8000/v1</code>), llama.cpp's server (<code>http://127.0.0.1:8080/v1</code>), LM Studio
+        (<code>http://127.0.0.1:1234/v1</code>), or a hosted API. Plain <code>http</code> is for a server on this PC or
+        your own network; anything else must be <code>https</code>. A key is saved in <code>brain/.env</code> and sent
+        only to the address you entered it for.
+      </p>
+      <p class="card-hint">
+        <b>The model's size matters as much as on Ollama:</b> below 27B parameters she loses her character and breaks her
+        reply format. Load it with a context of at least 16k tokens: her prompts are about 8k, and many servers default
+        to less and cut them silently. A model that thinks at length can use up its whole answer and say nothing, so
+        prefer one with thinking turned off for her surface and deep roles. <b>Her cost tile shows a server of your own at
+        zero</b>. A hosted API is counted only when it reports its charge with each answer (xAI does); otherwise it shows
+        zero too, and bills you on its own account.
+      </p>
+    </div>
+    <div data-pro>
+      <div class="form-row" style="margin:14px 0;">
+        <div class="field" style="flex:2"><label>Preset</label><select id="presetSelect"></select></div>
+        <button class="btn small" id="presetApply">Apply preset</button>
+      </div>
+      <div class="role-grid" id="roleGrid"></div>
+      <div style="display:flex; gap:12px; margin-top:16px;">
+        <button class="btn primary" id="modelsSave">Save model choices</button>
+        <span class="card-hint" id="modelsNote"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- voice -->
+  <div class="oa-eyebrow rv" style="--d:5"><span>Voice · TTS &amp; adapter</span><i>声</i></div>
+  <section class="tech-card rv" style="--d:6">
+    <div class="oa-grid cols-3" style="margin-bottom:14px;">
+      <div class="field"><label>TTS server</label><div id="ttsUrlShow" class="mono" style="padding:9px 2px; color:var(--muted);">—</div></div>
+      <div class="field" data-pro><label>Adapter-off character (settings.json)</label><div id="ttsCharShow" class="mono" style="padding:9px 2px; color:var(--muted);">—</div></div>
+      <div class="field"><label>Reachability</label><div style="display:flex;align-items:center;gap:8px;padding:9px 2px;"><span class="dot" id="ttsDot"></span><span class="card-hint" id="ttsDotNote">probing…</span></div></div>
+    </div>
+    <p class="card-hint" data-simple>
+      Her voice comes from the TTS server above; the light says whether it answers. Changing the voice or the
+      voice adapter lives in <b>Professional</b> mode.
+    </p>
+    <p class="card-hint" data-pro>
+      Internally she always speaks the <b>69-key</b> <code>register_emotion</code> vocabulary — the prompts, parsers and
+      Live2D banks are built on it. The voice Project Miku <b>ships is a V1 (old-vocabulary)</b> voice
+      (<code>MekaHime_Amika</code>, her own) with its flat tag set (<code>happy2</code>, <code>tsun3</code>…),
+      so the <b>voice adapter</b> below is <b>on by default</b>: it rewrites the leading emotion tag into the mapped V1 id and
+      swaps the speaker — while her face keeps the original 69-key tag. Turn it off only if you bring your own
+      V2-native voice. The 69→67 mapping is yours to tune per cell.
+    </p>
+    <div style="display:flex; align-items:center; gap:14px; margin:14px 0; flex-wrap:wrap;" data-pro>
+      <label style="display:inline-flex;align-items:center;gap:10px;font-weight:600;">
+        <span class="switch"><input type="checkbox" id="vmapEnabled"><span class="track"></span></span>
+        Voice adapter (shipped default: on)
+      </label>
+      <div class="field" style="min-width:220px;"><label>V1 voice (character_id)</label>
+        <input type="text" id="vmapVoice" list="vmapVoices" placeholder="MekaHime_Amika"><datalist id="vmapVoices"></datalist>
+      </div>
+      <button class="btn small" id="vmapSave">Save voice settings</button>
+      <button class="editorial-link" id="vmapReset" data-pro>Reset map to defaults →</button>
+    </div>
+    <details class="oa-details" id="vmapDetails" data-pro>
+      <summary>Emotion map — 69 new keys → 67 old ids</summary>
+      <div class="inner"><div class="vmap-grid" id="vmapGrid"><div class="card-hint">Loading…</div></div></div>
+    </details>
+  </section>
+
+  <!-- vision -->
+  <div class="oa-eyebrow rv" style="--d:7"><span>Vision · she can see</span><i>視界</i></div>
+  <section class="tech-card rv" style="--d:7">
+    <div id="visionRows"><div class="card-hint">Checking…</div></div>
+    <p class="card-hint" data-simple style="margin-top:10px;">
+      Press the camera button on the <a href="/use">Use page</a> stage and she'll see what your camera sees —
+      it flows into her replies naturally ("you're holding a mug?").
+    </p>
+    <div data-pro style="margin-top:10px;">
+      <p class="card-hint">
+        A small local VLM (<code>vision/vlm_service.py</code>) subscribes to the gateway's
+        <code>/ws/vlm_feed</code>, describes frames continuously (gated by a scene-change diff), and the
+        gateway suffixes each of your turns with <code>（你在视频中看到：…）</code> while the description is
+        fresh (&le;3 s). Her own latest line is fed back as prompt context, language-matched.
+        Configure in <code>settings.json → vision</code>: <code>qwen3-vl-2b</code> (~4.3 GB VRAM, zh/en/ja — default) ·
+        <code>qwen3-vl-4b</code> (~9 GB, sharper) · <code>qwen2.5-vl-3b</code> · <code>smolvlm2-2.2b</code> /
+        <code>-500m</code> (EN, tiny). Model changes apply on relaunch.
+      </p>
+    </div>
+  </section>
+
+  <!-- avatar -->
+  <div class="oa-eyebrow rv" style="--d:8"><span>Body · Live2D</span><i>姿</i></div>
+  <section class="tech-card rv" style="--d:8">
+    <div data-simple>
+      <p class="card-hint" id="avSimpleList" style="margin-bottom:6px;">Checking installed models…</p>
+      <p class="card-hint">Pick which model is on stage from the dropdown on the <a href="/use">Use page</a>.
+      Importing new models and motion/expression mapping live in <b>Professional</b> mode.</p>
+    </div>
+    <div data-pro>
+      <p class="card-hint" style="margin-bottom:12px">
+        Drop a Cubism model folder into <code>avatar/models/&lt;name&gt;/</code> (one <code>.model3.json</code> per folder),
+        then Rescan. Motions named after emotion keys — <code>casual_happy.motion3.json</code>, <code>casual_happy.2.motion3.json</code> —
+        are picked automatically; the banks JSON below overrides that per key, with likelihood rolls like the original engine.
+      </p>
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="field" style="flex:1"><label>Model</label><select id="avModelSelect"></select></div>
+        <button class="btn small" id="avReload">Rescan folder</button>
+      </div>
+      <div class="oa-grid cols-4" style="margin-bottom:12px;">
+        <div class="field"><label>Display name</label><input type="text" id="avDisplayName"></div>
+        <div class="field"><label>Mouth-open param</label><input type="text" id="avMouthOpen" placeholder="ParamMouthOpenY"></div>
+        <div class="field"><label>Mouth-form param</label><input type="text" id="avMouthForm" placeholder="ParamMouthForm"></div>
+        <div class="field"><label>Stage scale (0.05–3)</label><input type="number" id="avScale" step="0.05" min="0.05" max="3" placeholder="0.85"></div>
+      </div>
+      <div class="field"><label>Emotion banks (JSON · <code>{"banks": {"casual_happy": {"emotes": [...], "movements": [...]}}}</code>)</label>
+        <textarea id="avBanks" class="mono" rows="12" spellcheck="false"></textarea>
+      </div>
+      <div style="display:flex; gap:12px; margin-top:12px; align-items:center;">
+        <button class="btn primary" id="avSave">Save avatar config</button>
+        <span class="card-hint" id="avNote"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- you & amika -->
+  <div class="oa-eyebrow rv" style="--d:9"><span>You &amp; Miku</span><i>二人</i></div>
+  <section class="tech-card stack-sm rv" style="--d:9">
+    <p class="card-hint" style="margin-bottom:12px">
+      Who she lives with, and where. Her prompts say your name wherever <code>{user_name}</code> appears and your
+      city wherever <code>{city}</code> does. The time zone is <b>her clock</b>: the time of day in her scenes, the
+      weekday, and the dates she remembers things by. The first-run wizard on the Use page fills these in too.
+    </p>
+    <div class="oa-grid cols-4" style="margin-bottom:12px;">
+      <div class="field"><label>What should Miku call you?</label><input type="text" id="pUser" maxlength="40" placeholder="your name" autocomplete="off"></div>
+      <div class="field"><label>Time zone (her clock)</label><select id="pTimezone"></select></div>
+      <div class="field"><label>Your city</label><input type="text" id="pCity" maxlength="80" placeholder="e.g. Los Angeles" autocomplete="off"></div>
+      <div class="field"><label>Miku's name</label><input type="text" id="pName" maxlength="40" placeholder="Miku" autocomplete="off"></div>
+    </div>
+    <div class="form-row" style="margin-bottom:12px;">
+      <div class="field" style="flex:2"><label>How her voice says your name (pronunciation guide, e.g. Siobhan → Shivawn; empty = as written)</label>
+        <input type="text" id="pSayAs" maxlength="80" placeholder="spell it the way it sounds" autocomplete="off"></div>
+      <button class="btn small" id="pHear">🔊 Hear her say it</button>
+    </div>
+    <div class="form-row" style="margin-bottom:12px;">
+      <div class="field" style="flex:1"><label>When you go quiet, she says something</label>
+        <select id="pSilence">
+          <option value="normal">Normal</option>
+          <option value="rare">Rare (three times as long)</option>
+          <option value="off">Off</option>
+        </select></div>
+      <span class="card-hint side-hint" id="pSilenceNote">Counted from the moment her voice stops.</span>
+    </div>
+    <div class="form-row" style="margin-bottom:12px; align-items:center;">
+      <label style="display:inline-flex;align-items:center;gap:10px;font-weight:600;">
+        <span class="switch"><input type="checkbox" role="switch" id="pRepeat" aria-describedby="pRepeatNote" disabled><span class="track"></span></span>
+        Skip what she just said</label>
+      <span class="card-hint side-hint under" id="pRepeatNote">She leaves out a line that only repeats what she said a moment ago. Off: only her quick line said again word for word is left out, as before.</span>
+    </div>
+    <div class="form-row" style="margin-bottom:12px;">
+      <div class="field" style="flex:1"><label>Her first words may take (ms)</label>
+        <input type="number" id="pVoiceFirst" min="500" max="60000" step="100"></div>
+      <div class="field" style="flex:1"><label>Any one sentence may take (ms)</label>
+        <input type="number" id="pVoiceSentence" min="500" max="60000" step="100"></div>
+      <span class="card-hint side-hint" id="pVoiceNote">How long her voice may take. Past the first, the reply
+        counts as started and her first words still play when they come; past the second, that sentence is
+        skipped. Raise them if her voice shares a busy GPU.</span>
+    </div>
+    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <button class="btn primary" id="pIdentitySave">Save</button>
+      <span class="card-hint mono" id="pClock"></span>
+      <span class="card-hint" id="pIdentityNote"></span>
+    </div>
+  </section>
+
+  <!-- personality -->
+  <div class="oa-eyebrow rv" style="--d:9"><span>Personality</span><i>性格</i></div>
+  <section class="tech-card rv" style="--d:10">
+    <p class="card-hint" style="margin-bottom:12px">
+      Fill in the blanks — her story, her days, your relationship. Write <code>{user_name}</code> wherever she
+      should say your name and <code>{city}</code> for your city; <code>{weekday}</code> fills in automatically.
+      Each time of day has five possibilities, <b>[1]</b> to <b>[5]</b>: every day she lives one of them (20% each).
+      Everything saves straight into her prompts, and the format rules are machine-checked so you can't break her.
+    </p>
+    <div id="personaBuilder"><p class="card-hint">Loading her story…</p></div>
+    <div style="display:flex; gap:12px; margin:14px 0 4px; align-items:center;">
+      <button class="btn primary" id="pbSave">Save personality</button>
+      <span class="card-hint" id="pbNote"></span>
+    </div>
+    <div data-pro style="border-top:1px solid var(--line); margin-top:18px; padding-top:14px;">
+    <p class="card-hint" style="margin-bottom:10px">
+      Raw files — <b>surface</b> (表层 — instant 4-line triage), <b>deep</b> (例子 — her real reply, emotions and
+      inner thoughts), <b>reflection</b> (思考 — the background coach), and <b>scenes.json</b>. FORMAT blocks are
+      contract-checked on save.
+    </p>
+    <div class="form-row" style="margin-bottom:8px; align-items:center;">
+      <div class="field" style="max-width:260px;"><label>File</label>
+        <select id="pTarget">
+          <option value="scenes">scenes.json — daily life &amp; persona</option>
+          <option value="deep">例子.txt — deep template</option>
+          <option value="surface">表层.txt — surface template</option>
+          <option value="thinking">思考.txt — reflection template</option>
+        </select>
+      </div>
+      <span class="tag" id="pCheckTag" hidden></span>
+    </div>
+    <div class="field">
+      <textarea id="pEditor" class="mono" rows="20" spellcheck="false"></textarea>
+    </div>
+    <div style="display:flex; gap:12px; margin-top:12px; align-items:center; flex-wrap:wrap;">
+      <button class="btn primary" id="pSave">Save &amp; hot-reload</button>
+      <button class="editorial-link" id="pRevert">Discard my edits →</button>
+      <span class="card-hint" id="pNote"></span>
+    </div>
+    </div>
+  </section>
+
+  <!-- text her: Discord / Telegram bots -->
+  <div class="oa-eyebrow rv" style="--d:10"><span>Text her · Discord &amp; Telegram</span><i>便り</i></div>
+  <section class="tech-card msg-card rv" style="--d:10" id="msgCard">
+    <p class="card-hint" id="msgIntro">Text her from your phone, words only. Make a bot, paste its token and your own user id, and she answers its DMs.</p>
+    <p class="card-hint msg-error" id="msgAlert" role="status" hidden></p>
+    <fieldset class="msg-fields" id="msgFields" disabled>
+      <div class="msg-grid">
+
+        <div class="msg-part" id="msgDiscord">
+          <div class="msg-head">
+            <h3 id="msgDiscordTitle">Discord <span class="dot" id="msgDiscordDot" aria-hidden="true"></span></h3>
+            <label class="switch"><input type="checkbox" role="switch" id="msgDiscordOn" aria-label="Discord bot"
+              aria-describedby="msgDiscordState"><span class="track"></span></label>
+          </div>
+          <p class="card-hint msg-state" id="msgDiscordState" role="status"></p>
+          <p class="card-hint" id="msgDiscordHowto" hidden><a href="https://discord.com/developers/applications"
+            target="_blank" rel="noopener">Developer Portal</a> → New Application → Bot → <i>Reset Token</i>. Invite the
+            bot with the <code>bot</code> scope to a server of your own, then DM it there: a bot can only be DMed by
+            someone it shares a server with.</p>
+          <div class="field">
+            <label for="msgDiscordToken">Bot token <span class="mono" id="msgDiscordHint"></span></label>
+            <div class="msg-boxrow">
+              <input type="password" id="msgDiscordToken" autocomplete="off" spellcheck="false" placeholder="paste the bot's token">
+              <button type="button" class="btn small" id="msgDiscordClear" hidden>Forget</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="msgDiscordOwner">Your own Discord user id</label>
+            <div class="msg-boxrow">
+              <input type="text" id="msgDiscordOwner" inputmode="numeric" maxlength="20" autocomplete="off"
+                spellcheck="false" placeholder="e.g. 123456789012345678" aria-describedby="msgDiscordOwnerHint">
+              <button type="button" class="btn small" id="msgDiscordOwnerUse" hidden>Use listed id</button>
+            </div>
+            <p class="card-hint" id="msgDiscordOwnerHint"></p>
+          </div>
+          <div class="field">
+            <label for="msgDiscordUsers">Who may text her (user ids)</label>
+            <input type="text" id="msgDiscordUsers" autocomplete="off" spellcheck="false"
+              placeholder="ids, separated by commas" aria-describedby="msgDiscordUsersHint">
+            <p class="card-hint msg-warn" id="msgDiscordUsersHint" hidden>Nobody is on the list, so she answers no one.</p>
+          </div>
+        </div>
+
+        <div class="msg-part" id="msgTelegram">
+          <div class="msg-head">
+            <h3 id="msgTelegramTitle">Telegram <span class="dot" id="msgTelegramDot" aria-hidden="true"></span></h3>
+            <label class="switch"><input type="checkbox" role="switch" id="msgTelegramOn" aria-label="Telegram bot"
+              aria-describedby="msgTelegramState"><span class="track"></span></label>
+          </div>
+          <p class="card-hint msg-state" id="msgTelegramState" role="status"></p>
+          <p class="card-hint" id="msgTelegramHowto" hidden>Message <a href="https://t.me/BotFather" target="_blank"
+            rel="noopener">@BotFather</a> → <code>/newbot</code> → copy the token. Then send your bot <code>/id</code>:
+            it answers with your user id.</p>
+          <div class="field">
+            <label for="msgTelegramToken">Bot token <span class="mono" id="msgTelegramHint"></span></label>
+            <div class="msg-boxrow">
+              <input type="password" id="msgTelegramToken" autocomplete="off" spellcheck="false" placeholder="paste the bot's token">
+              <button type="button" class="btn small" id="msgTelegramClear" hidden>Forget</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="msgTelegramUsers">Who may text her (user ids)</label>
+            <input type="text" id="msgTelegramUsers" autocomplete="off" spellcheck="false"
+              placeholder="ids, separated by commas" aria-describedby="msgTelegramUsersHint">
+            <p class="card-hint" id="msgTelegramUsersHint">She takes every account on this list for you: list only yourself.</p>
+          </div>
+          <div class="msg-item msg-sep" id="msgSfxItem" hidden>
+            <label class="msg-set"><span class="msg-name">Her sounds as emoji</span>
+              <span class="switch"><input type="checkbox" role="switch" id="msgSfxOn" aria-describedby="msgSfxHint"><span class="track"></span></span></label>
+            <p class="card-hint" id="msgSfxHint">On Discord and Telegram, a sigh or a laugh in her reply arrives as an emoji.</p>
+          </div>
+        </div>
+
+        <div class="msg-part" id="msgServers" hidden>
+          <div class="msg-head">
+            <h3 id="msgServersTitle">Server channels</h3>
+            <label class="switch"><input type="checkbox" role="switch" id="msgListenOn" aria-label="Listen in server channels"
+              aria-describedby="msgListenHint" aria-controls="msgListenRows"><span class="track"></span></label>
+          </div>
+          <p class="card-hint msg-state" id="msgListenHint"></p>
+          <div class="msg-item" id="msgIntentItem" hidden>
+            <p class="card-hint msg-warn" role="status">Discord has not granted the Message Content Intent, so she hears
+              @mentions only. Switch it on in the Developer Portal (Bot → Privileged Gateway Intents), then press Reconnect.</p>
+            <button type="button" class="btn small" id="msgReconnect">Reconnect</button>
+          </div>
+          <div class="msg-stack" id="msgListenRows" hidden>
+            <div class="field">
+              <label for="msgDiscordNames">Her names</label>
+              <textarea id="msgDiscordNames" rows="2" autocomplete="off" spellcheck="false" placeholder="Miku&#10;Mikuchan"
+                aria-describedby="msgDiscordNamesHint"></textarea>
+              <p class="card-hint" id="msgDiscordNamesHint">One per line. A message with one of these calls her. Her bot's own username always counts.</p>
+            </div>
+            <div class="msg-item">
+              <label class="msg-set"><span class="msg-name">Join in without being asked</span>
+                <span class="switch"><input type="checkbox" role="switch" id="msgChimeOn" aria-describedby="msgChimeHint"
+                  aria-controls="msgChimeRows"><span class="track"></span></span></label>
+              <p class="card-hint" id="msgChimeHint">She may answer a message nobody addressed to her, when a model finds that it fits.</p>
+            </div>
+            <div class="msg-stack" id="msgChimeRows" hidden>
+              <div class="field">
+                <label for="msgChimeBy">Who decides</label>
+                <select id="msgChimeBy" aria-describedby="msgChimeByHint"></select>
+                <p class="card-hint msg-warn" id="msgChimeByHint" hidden></p>
+              </div>
+              <div class="field" id="msgChimeModelField">
+                <label for="msgChimeModel">Runs on</label>
+                <div class="msg-boxrow"><select id="msgChimeModel" aria-describedby="msgChimeModelHint"></select>
+                  <button type="button" class="btn small" id="msgChimeTest">Test</button></div>
+                <p class="card-hint" id="msgChimeModelHint"></p>
+              </div>
+              <div class="field" id="msgChimeUrlField" hidden>
+                <label for="msgChimeUrl">Decision server address</label>
+                <div class="msg-boxrow"><input type="text" id="msgChimeUrl" inputmode="url" autocomplete="off"
+                    spellcheck="false" placeholder="http://127.0.0.1:8610/v1" aria-describedby="msgChimeUrlHint">
+                  <button type="button" class="btn small" id="msgChimeTestUrl">Test</button></div>
+                <p class="card-hint" id="msgChimeUrlHint">A server with a /decide route. The channel's last few messages are sent to it.</p>
+              </div>
+              <div class="msg-item">
+                <div class="msg-set"><label class="msg-name" for="msgEagerness">How readily (0 to 1)</label>
+                  <input type="number" id="msgEagerness" min="0" max="1" step="0.05" aria-describedby="msgEagernessHint"></div>
+                <p class="card-hint" id="msgEagernessHint">0 never joins, 0.5 at even odds, 1 at any chance.</p>
+              </div>
+            </div>
+            <details class="msg-more" id="msgListenMore">
+              <summary>Timing and limits</summary>
+              <div class="msg-more-body">
+                <div class="msg-item">
+                  <div class="msg-set"><label class="msg-name" for="msgWindow">Follow-ups count for (s)</label>
+                    <input type="number" id="msgWindow" min="0" max="3600" step="1" aria-describedby="msgWindowHint"></div>
+                  <p class="card-hint" id="msgWindowHint">After she answers someone, their next messages within this time are for her too.</p>
+                </div>
+                <div class="msg-item">
+                  <div class="msg-set"><label class="msg-name" for="msgContext">Background messages</label>
+                    <input type="number" id="msgContext" min="0" max="50" step="1" aria-describedby="msgContextHint"></div>
+                  <p class="card-hint" id="msgContextHint">Recent messages that were not for her, read when she answers.</p>
+                </div>
+                <div class="msg-item">
+                  <div class="msg-set"><label class="msg-name" for="msgContextAge">Background kept for (s)</label>
+                    <input type="number" id="msgContextAge" min="60" max="86400" step="1"></div>
+                </div>
+                <div class="msg-stack" id="msgChimeMore" hidden>
+                  <div class="msg-item">
+                    <div class="msg-set"><label class="msg-name" for="msgPerHour">Joins an hour, at most</label>
+                      <input type="number" id="msgPerHour" min="0" max="60" step="1"></div>
+                  </div>
+                  <div class="msg-item">
+                    <div class="msg-set"><label class="msg-name" for="msgCooldown">Pause between joins (s)</label>
+                      <input type="number" id="msgCooldown" min="0" max="86400" step="1" aria-describedby="msgCooldownHint"></div>
+                    <p class="card-hint" id="msgCooldownHint">900 is 15 minutes.</p>
+                  </div>
+                  <div class="msg-item">
+                    <div class="msg-set"><label class="msg-name" for="msgAsks">Questions an hour</label>
+                      <input type="number" id="msgAsks" min="0" max="600" step="1" aria-describedby="msgAsksHint"></div>
+                    <p class="card-hint" id="msgAsksHint">Each question is one small call to the model that decides.</p>
+                  </div>
+                  <div class="msg-item">
+                    <div class="msg-set"><label class="msg-name" for="msgChimeWait">Wait for an answer (s)</label>
+                      <input type="number" id="msgChimeWait" min="0.1" max="30" step="0.1" aria-describedby="msgChimeWaitHint"></div>
+                    <p class="card-hint" id="msgChimeWaitHint">With no answer in this time she stays quiet.</p>
+                  </div>
+                  <div class="field">
+                    <label for="msgToward">Readier toward certain people</label>
+                    <textarea id="msgToward" rows="2" autocomplete="off" spellcheck="false" placeholder="@kiri 0.3"
+                      aria-describedby="msgTowardHint"></textarea>
+                    <p class="card-hint" id="msgTowardHint">One per line: a user id or @handle, then a number from -1 to 1, added to how readily she joins when that person writes or is spoken to.</p>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+          <div class="msg-item" id="msgRulesBlock" hidden>
+            <p class="msg-label" id="msgRulesLabel">Channels with their own rules</p>
+            <div class="msg-list" id="msgRules" role="list" aria-labelledby="msgRulesLabel"></div>
+            <select id="msgRulesAdd" aria-label="Add a channel with its own rules"><option value="">Add a channel…</option></select>
+            <p class="card-hint" id="msgRulesOffline" hidden>Her bot is offline, so its channels cannot be listed: choose "Paste a channel id…".</p>
+          </div>
+        </div>
+
+        <div class="msg-part" id="msgPublic" hidden>
+          <div class="msg-head">
+            <h3 id="msgPublicTitle">Channels open to everyone</h3>
+            <label class="switch"><input type="checkbox" role="switch" id="msgPublicOn" aria-label="Channels open to everyone"
+              aria-describedby="msgPublicHint" aria-controls="msgPublicRows"><span class="track"></span></label>
+          </div>
+          <p class="card-hint msg-state" id="msgPublicHint"></p>
+          <div class="msg-stack" id="msgPublicRows" hidden>
+            <div class="msg-item">
+              <p class="msg-label" id="msgOpenLabel">Open channels</p>
+              <div class="msg-list" id="msgOpen" role="list" aria-labelledby="msgOpenLabel"></div>
+              <select id="msgOpenAdd" aria-label="Open a channel to everyone"><option value="">Open a channel…</option></select>
+              <p class="card-hint" id="msgOpenOffline" hidden>Her bot is offline, so its channels cannot be listed: choose "Paste a channel id…".</p>
+            </div>
+            <div class="field">
+              <label for="msgNeverSay">Never say there <span class="mono" id="msgNeverSayCount"></span></label>
+              <textarea id="msgNeverSay" rows="3" autocomplete="off" spellcheck="false" autocapitalize="off"
+                placeholder="Sam Example&#10;Springfield&#10;Example Street" aria-describedby="msgNeverSayHint"></textarea>
+              <p class="card-hint" id="msgNeverSayHint">One per line: your name, handles, city, street, employer. An answer with one of them is not posted. Saved entries are never shown; what you type is added.</p>
+              <button type="button" class="btn small danger" id="msgNeverSayClear" hidden>Clear the saved list</button>
+            </div>
+            <div class="field">
+              <label for="msgCheckBy">Who checks her answers</label>
+              <select id="msgCheckBy" aria-describedby="msgCheckByHint"></select>
+              <p class="card-hint" id="msgCheckByHint">A model reads each answer before it is posted. With no answer from it, nothing is posted.</p>
+            </div>
+            <div class="field" id="msgCheckModelField">
+              <label for="msgCheckModel">Runs on</label>
+              <div class="msg-boxrow"><select id="msgCheckModel" aria-describedby="msgCheckModelHint"></select>
+                <button type="button" class="btn small" id="msgCheckTest">Test</button></div>
+              <p class="card-hint" id="msgCheckModelHint">Her answer and the message it replies to are sent to this model.</p>
+            </div>
+            <div class="field" id="msgCheckUrlField" hidden>
+              <label for="msgCheckUrl">Decision server address</label>
+              <div class="msg-boxrow"><input type="text" id="msgCheckUrl" inputmode="url" autocomplete="off"
+                  spellcheck="false" placeholder="http://127.0.0.1:8610/v1" aria-describedby="msgCheckUrlHint">
+                <button type="button" class="btn small" id="msgCheckTestUrl">Test</button></div>
+              <p class="card-hint" id="msgCheckUrlHint">Her answer and the message it replies to are sent to it.</p>
+            </div>
+            <div class="msg-item" id="msgCautionItem">
+              <div class="msg-set"><label class="msg-name" for="msgCaution">Caution (0 to 1)</label>
+                <input type="number" id="msgCaution" min="0" max="1" step="0.05" aria-describedby="msgCautionHint"></div>
+              <p class="card-hint" id="msgCautionHint">Higher holds back more. At 0.7 an answer is held back from a 3-in-10 chance of a problem.</p>
+            </div>
+            <details class="msg-more" id="msgPublicMore">
+              <summary>Limits and privacy</summary>
+              <div class="msg-more-body">
+                <div class="msg-item">
+                  <div class="msg-set"><label class="msg-name" for="msgBudgetHour">Answers an hour</label>
+                    <input type="number" id="msgBudgetHour" min="1" max="1200" step="1" aria-describedby="msgBudgetHourHint"></div>
+                  <p class="card-hint" id="msgBudgetHourHint">Over all open channels. Your own messages are counted, never refused.</p>
+                </div>
+                <div class="msg-item">
+                  <div class="msg-set"><label class="msg-name" for="msgBudgetDay">Answers a day</label>
+                    <input type="number" id="msgBudgetDay" min="1" max="10000" step="1"></div>
+                </div>
+                <div class="msg-item" id="msgCheckWaitItem">
+                  <div class="msg-set"><label class="msg-name" for="msgCheckWait">Wait for the check (s)</label>
+                    <input type="number" id="msgCheckWait" min="0.1" max="30" step="0.1"></div>
+                </div>
+                <div class="msg-item">
+                  <label class="msg-set"><span class="msg-name">She may say your Discord name</span>
+                    <span class="switch"><input type="checkbox" role="switch" id="msgOwnerName" aria-describedby="msgOwnerNameHint"><span class="track"></span></span></label>
+                  <p class="card-hint" id="msgOwnerNameHint">Off: she never names you there. On: she may use your Discord display name.</p>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+      </div>
+      <div class="msg-save">
+        <p class="card-hint" id="msgNote" role="status" hidden></p>
+        <button type="button" class="btn primary" id="msgSave">Save &amp; connect</button>
+      </div>
+    </fieldset>
+  </section>
+
+  <!-- danger zone: wipe memory / reset everything -->
+  <div class="oa-eyebrow rv" style="--d:11"><span>Danger zone</span><i>危</i></div>
+  <section class="tech-card stack-sm rv" style="--d:11">
+    <div class="oa-grid cols-2">
+      <div>
+        <h3>Wipe her memory</h3>
+        <p class="card-hint" style="margin:6px 0 10px;">
+          She forgets every remembered conversation and fact, and the transcript is cleared. Her personality, your
+          names and every setting stay. A local backup is kept under <code>memory_f/backups/</code>.
+          If she is still talking it waits a few seconds; if she is still busy then, <b>Force wipe</b> stops what she
+          is doing. Type <b>WIPE</b> to arm (or run <code>launch.py --wipe-memory</code>).
+        </p>
+        <div class="form-row">
+          <div class="field"><label>Confirmation</label><input type="text" id="wipeConfirm" placeholder="WIPE" autocomplete="off"></div>
+          <button class="btn small danger" id="wipeBtn">Wipe memory</button>
+        </div>
+      </div>
+      <div>
+        <h3>Reset everything</h3>
+        <p class="card-hint" style="margin:6px 0 10px;">
+          Starts her over from the shipped defaults: memory wiped (backup kept), the personality files restored,
+          your name, city and clock cleared — the first-run wizard plays again on the Use page. API keys, bot tokens,
+          voice and avatar settings are kept. Type <b>RESET</b> to arm.
+        </p>
+        <div class="form-row">
+          <div class="field"><label>Confirmation</label><input type="text" id="resetConfirm" placeholder="RESET" autocomplete="off"></div>
+          <button class="btn small danger" id="resetBtn">Reset everything</button>
+        </div>
+      </div>
+      <div>
+        <h3>Forget one person</h3>
+        <p class="card-hint" style="margin:6px 0 10px;">She forgets everything she kept from one Discord account: its
+          turns in her history (her replies too), the notes on them and its memories. It is not undone and keeps no
+          backup. Type <b>FORGET</b> to arm. Only on the PC Project Miku runs on.</p>
+        <div class="form-row">
+          <div class="field"><label for="forgetAccount">Discord user id</label>
+            <input type="text" id="forgetAccount" inputmode="numeric" maxlength="20" autocomplete="off" spellcheck="false" placeholder="e.g. 123456789012345678"></div>
+          <div class="field"><label for="forgetConfirm">Confirmation</label>
+            <input type="text" id="forgetConfirm" placeholder="FORGET" autocomplete="off" spellcheck="false"></div>
+          <button type="button" class="btn small danger" id="forgetBtn" disabled>Forget</button>
+        </div>
+        <p class="card-hint msg-warn" id="forgetElsewhere" style="margin:8px 0 0;" hidden>Off on this device: open this page on the PC Project Miku runs on.</p>
+      </div>
+    </div>
+    <p class="card-hint" id="dangerNote" style="margin:12px 0 0;"></p>
+    <button class="btn small danger" id="dangerForce" hidden style="margin-top:10px;"></button>
+  </section>
+
+  <!-- links -->
+  <div class="oa-eyebrow rv" style="--d:11"><span>Reference</span><i>図</i></div>
+  <div class="oa-grid cols-3 rv" style="--d:12">
+    <a class="tech-card" href="/flow" style="display:block;color:inherit;">
+      <h3>System flow →</h3><p class="card-hint">Interactive architecture map of the whole pipeline — every socket, port and phase.</p>
+    </a>
+  </div>
+</main>
+
+<!-- the Text her card's channel editor: one channel's own rules, saved at once with "Save channel" -->
+<dialog class="oa-consent msg-sheet" id="msgSheet" aria-labelledby="msgSheetTitle">
+  <div>
+    <h2 id="msgSheetTitle"></h2>
+    <p class="oa-consent-meta" id="msgSheetMeta"></p>
+  </div>
+  <div class="msg-sheet-body" id="msgSheetBody"></div>
+  <p class="oa-consent-error" id="msgSheetError" role="alert" hidden></p>
+  <div class="oa-consent-actions">
+    <button type="button" class="btn danger" id="msgSheetRemove">Remove</button>
+    <button type="button" class="btn" id="msgSheetCancel">Cancel</button>
+    <button type="button" class="btn primary" id="msgSheetSave">Save channel</button>
+  </div>
+</dialog>
+
+<script src="/ui/common.js"></script>
+<script src="/ui/setup.js"></script>
+</body>
+</html>

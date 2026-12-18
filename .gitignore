@@ -1,0 +1,117 @@
+# ── Secrets: never commit ────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.env
+brain/.env*
+settings.json
+config/tools.json
+# hers and yours: created from config/defaults/ on the first run; they hold your name, city and model choice
+config/build_f.json
+config/llm_roles.json
+config/word_replace.json
+config/messengers.json
+
+# ── Private runtime data (memories, usage ledger, logs, machine-local state) ──
+memory_f/
+brain/memories/
+backups/
+logs/
+*.log
+*.sqlite
+*.sqlite-journal
+config/seed.json
+config/ollama.json
+config/openai_compat.json
+config/voice_map.json
+servers/miku-iot/devices.json
+servers/miku-iot/scenes.json
+avatar/stage/
+tests/output/
+controls_verification.json
+
+# ── Python environments made by scripts/setup_core.py (venvs in envs\<name>) ──
+envs/
+
+# ── Large model weights and licensed assets (bring your own / download) ──
+speech/models/*
+!speech/models/DOWNLOAD.md
+avatar/models/*
+!avatar/models/README.md
+
+# ── Third-party stacks you install next to Project Miku (never part of this repo) ──
+IoT/zigbee2mqtt/
+IoT/data/
+IoT/logs/
+Hermes/
+Nanomuse/
+Vanadis_Evo/
+
+# ── Python ───────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+tests/browser/node_modules/
+
+# ── OS / editor noise ────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.bak
+*.tmp
+*.orig
+
+# ── Local TLS material ───────────────────────────────────────────────
+certs/
+*.pem
+*.key
+
+# voice server: only the server code and its docs are in git. scripts/setup_tts.py builds the rest
+# (.venv/, GPT-SoVITS/, ffmpeg/, nltk_data/, Speakers/, cache/, downloads/) from public sources.
+vendor/tts-engine/*
+!vendor/tts-engine/main.py
+!vendor/tts-engine/requirements-tts.txt
+!vendor/tts-engine/README.md
+!vendor/tts-engine/LICENSE
+!vendor/tts-engine/THIRD_PARTY_NOTICES.md
+
+# ── Project Miku: caches, downloads and temp kept inside the project folder (scripts\miku_env.bat) ──
+.cache/
+_bootstrap/
+
+# ── Character assets: separately licensed (Amika's voice, Live2D model, the Host paper doll, reference clips, art and
+#    logos) or anyone else's. Personal use on your own PC only: never commit them (see README, "Character assets"). ──
+**/MekaHime_Amika/
+**/Speakers/
+**/live2d/Host/
+avatar/models/Amika/
+avatar/models/Host/
+**/amika-avatar.*
+**/mekahime-logo*
+**/pumpfun-pill.*
+# voice weights, reference clips and Live2D model files, wherever they are dropped
+*.pth
+*.ckpt
+*.safetensors
+*.moc3
+*.model3.json
+*.motion3.json
+*.exp3.json
+*.physics3.json
+*.cdi3.json
+*.wav
+*.mp3
+*.ogg
+*.flac
+*.opus
+*.m4a
+# the setup scripts' downloads
+downloads/
+**/downloads/
+*.zip
+*.7z

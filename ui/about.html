@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100c22">
+<title>Project Miku · About</title>
+<link rel="stylesheet" href="/ui/miku.css">
+</head>
+<body>
+<main class="oa-main about-page">
+  <div class="oa-page-head rv" style="--d:0">
+    <h1>About <em>Project Miku</em></h1>
+    <p class="sub">What this is, who it is built on, and what you may do with it.</p>
+  </div>
+
+  <div class="about-col">
+    <section class="tech-card rv" style="--d:1">
+      <h3>About Project Miku</h3>
+      <p>A TechMindMerge product.</p>
+      <p><b>Project Miku</b> is a free, open-source AI companion that runs on your own PC: local speech recognition,
+        a brain on the language model of your choice (for example NVIDIA's Nemotron through an OpenAI-compatible API),
+        an evidence-based memory, a voice that acts out emotions, and a Live2D body that moves with her voice.
+        Her character, <b>Miku</b>, is a snarky gamer girl from Yokohama who calls you "senpai".</p>
+    </section>
+
+    <section class="tech-card rv" style="--d:2">
+      <h3>Credits</h3>
+      <ul>
+        <li><a href="https://github.com/RVC-Boss/GPT-SoVITS" target="_blank" rel="noopener">GPT-SoVITS</a>: the voice
+          engine behind her voice server (<code>vendor/tts-engine</code>).</li>
+        <li><a href="https://github.com/rayenfeng/riko_project" target="_blank" rel="noopener">Riko</a> by Rayen Feng (MIT):
+          the inspiration for Miku's personality (snarky anime girl, "senpai").</li>
+        <li><a href="https://github.com/FunAudioLLM/SenseVoice" target="_blank" rel="noopener">SenseVoice</a> (speech
+          recognition), <a href="https://huggingface.co/BAAI/bge-m3" target="_blank" rel="noopener">bge-m3</a> (memory),
+          <a href="https://github.com/guansss/pixi-live2d-display" target="_blank" rel="noopener">pixi-live2d-display</a> with the
+          <a href="https://www.live2d.com/en/sdk/about/" target="_blank" rel="noopener">Live2D Cubism SDK</a>.</li>
+      </ul>
+    </section>
+
+    <section class="tech-card rv" style="--d:3">
+      <h3>Licenses</h3>
+      <div class="table-scroll"><table class="oa-table lic">
+        <thead><tr><th>what</th><th>license</th><th>notes</th></tr></thead>
+        <tbody>
+          <tr><td>The code in this repository (brain, speech layer, these pages, launcher)</td><td class="free">MIT</td><td>© 2026 Sylesh (<code>LICENSE</code>); bundled third-party files keep their own (<code>THIRD_PARTY_NOTICES.md</code>)</td></tr>
+          <tr><td>The voice server (<code>vendor/tts-engine</code>), built on <a href="https://github.com/RVC-Boss/GPT-SoVITS" target="_blank" rel="noopener">GPT-SoVITS</a></td><td class="free">MIT</td><td>upstream GPT-SoVITS and its pretrained models download separately under their own licenses</td></tr>
+          <tr><td>Speech recognition (SenseVoiceSmall) and memory embeddings (bge-m3)</td><td class="free">their own</td><td>the weights download separately under their own licenses</td></tr>
+          <tr><td>Live2D Cubism Core (<code>ui/vendor/live2dcubismcore.min.js</code>), which runs every Live2D model</td><td class="own">Live2D Inc.</td><td>Live2D Proprietary Software License Agreement, not MIT</td></tr>
+          <tr><td>Character assets: any voice model, reference audio, Live2D model or art you use</td><td class="own">their owners'</td><td>not part of this repository: you provide or download them yourself, under their own licenses</td></tr>
+        </tbody>
+      </table></div>
+
+      <h4>Character assets are yours to bring</h4>
+      <p>This repository contains no character voice, voice weights, reference clips, Live2D model or character art.
+        The setup can download a sample character (Amika, © MekaHime Inc.) for <b>personal use only</b>,
+        after you accept MekaHime's license yourself; those files stay on your PC and must never be committed,
+        uploaded or redistributed. Any other model or voice you add is under its creator's terms.</p>
+      <p class="card-hint">This page is a summary; the <code>LICENSE</code> files govern.</p>
+    </section>
+  </div>
+</main>
+
+<script src="/ui/common.js"></script>
+<script src="/ui/about.js"></script>
+</body>
+</html>
