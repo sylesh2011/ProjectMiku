@@ -77,7 +77,7 @@ Live2D expression in the browser. You can interrupt her mid-sentence (barge-in).
 ## Licenses
 
 - The code is **MIT** ([LICENSE](LICENSE)), © 2026 Sylesh (Project Miku). Third-party parts keep their own licenses
-  ([THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)); the Live2D Cubism Core in `ui/vendor/` is **not** MIT.
+  ([THIRD_PARTY_NOTICES.md); the Live2D Cubism Core in `ui/vendor/` is **not** MIT.
 - **The voice and Live2D model are not covered by the MIT license.** They belong to TMM. and stay under
   [TechMindMerge]: personal, non-commercial
   use, 18+, no re-sharing and no training other models on them. Installing does not give you any further right to them.
