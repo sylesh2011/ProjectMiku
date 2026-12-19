@@ -1,0 +1,187 @@
+/* Liquid glass: the material of every page, loaded after the page's own stylesheet. It changes surfaces only, never
+   layout. glass.js puts the wallpaper behind everything and bends the light at the rim of the floating controls.
+   The desktop pet (html.pet) never gets the "glass" class, so none of this reaches it. */
+
+html.glass {
+  --lg-tint: rgba(30, 21, 62, .40);
+  --lg-tint-deep: rgba(26, 18, 54, .58);
+  --lg-sheen: linear-gradient(165deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03) 38%, rgba(255, 255, 255, .02) 70%, rgba(255, 255, 255, .08));
+  --lg-rim: inset 0 1px 0 rgba(255, 255, 255, .38), inset 0 -1px 0 rgba(255, 255, 255, .14),
+            inset 1px 0 0 rgba(255, 255, 255, .10), inset -1px 0 0 rgba(255, 255, 255, .06), inset 0 0 22px rgba(255, 255, 255, .045);
+  --lg-drop: 0 14px 40px rgba(9, 4, 28, .34), 0 2px 8px rgba(9, 4, 28, .22);
+  --lg-edge: rgba(255, 255, 255, .15);
+  --lg-blur: blur(24px) saturate(175%);
+  --lg-spring: cubic-bezier(.3, 1.5, .5, 1);
+  --muted: rgba(245, 235, 228, .82);                             /* small print on glass needs more ink */
+  --faint: rgba(245, 235, 228, .66);
+  background: #15102b;
+}
+html.glass body, html.glass body.use-page { background: transparent; }
+html.glass body::before { content: none; }                        /* no film grain */
+
+/* ── the wallpaper: her stage picture, or soft colour where there is none ── */
+.lg-wall {
+  position: fixed; inset: -40px; z-index: -1; pointer-events: none;
+  background: #15102b center / cover no-repeat;
+  filter: blur(9px) saturate(1.2) brightness(.7);
+}
+/* behind pages that are mostly reading, the picture steps back */
+.lg-wall.lg-reading { filter: blur(22px) saturate(1.15) brightness(.42); }
+.lg-wall.lg-plain {
+  background-image:
+    radial-gradient(38% 46% at 16% 22%, #4a3a93 0, transparent 70%),
+    radial-gradient(34% 42% at 84% 18%, #2f5f9e 0, transparent 70%),
+    radial-gradient(42% 48% at 68% 86%, #8a3f7c 0, transparent 70%),
+    radial-gradient(30% 38% at 22% 82%, #2c4a80 0, transparent 70%);
+}
+.lg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* ── the material ── */
+html.glass .u-glass,
+html.glass .oa-wordmark,
+html.glass .oa-nav-links,
+html.glass .oa-nav-controls,
+html.glass .u-side,
+html.glass .tech-card,
+html.glass .oa-health-pop,
+html.glass .oa-toast,
+html.glass .oa-wizard,
+html.glass .oa-consent {
+  background: var(--lg-sheen), var(--lg-tint);
+  border: 1px solid var(--lg-edge);
+  box-shadow: var(--lg-rim), var(--lg-drop);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+}
+/* what you read a lot of, or what floats over text, is a thicker pane */
+html.glass .u-side,
+html.glass .tech-card,
+html.glass .u-menu,
+html.glass .u-panel,
+html.glass .u-drawer,
+html.glass .oa-health-pop,
+html.glass .oa-toast,
+html.glass .oa-wizard,
+html.glass .oa-consent { background: var(--lg-sheen), var(--lg-tint-deep); }
+
+/* ── the top bar: three floating capsules, no strip ── */
+html.glass .oa-nav { background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0 16px; }
+html.glass .oa-wordmark, html.glass .oa-nav-links, html.glass .oa-nav-controls { border-radius: 999px; min-height: 48px; }
+html.glass .oa-wordmark { align-items: center; padding: 5px 20px 5px 6px; }
+html.glass .oa-mark { width: 36px; height: 36px; flex: none; }
+html.glass .oa-nav-links { gap: 2px; padding: 5px; }
+html.glass .oa-nav-links a {
+  text-transform: none; letter-spacing: .01em; font-size: 15px; font-weight: 600; line-height: 1;
+  padding: 11px 18px; border-radius: 999px; color: rgba(245, 235, 228, .78);
+  transition: background .2s ease, color .2s ease, transform .35s var(--lg-spring);
+}
+html.glass .oa-nav-links a::after { content: none; }
+html.glass .oa-nav-links a:hover { color: #fff; background: rgba(255, 255, 255, .09); }
+html.glass .oa-nav-links a.active {
+  color: #1b1140; background: linear-gradient(180deg, #fff, #ded4ff);
+  box-shadow: 0 4px 14px rgba(9, 4, 28, .35), inset 0 -2px 4px rgba(120, 96, 220, .25);
+}
+html.glass .oa-nav-controls { padding: 5px 6px; gap: 6px; }
+html.glass .oa-health { border: 0; background: rgba(255, 255, 255, .08); margin: 0; }
+@media (max-width: 1100px) {
+  html.glass .oa-nav { padding: 0 8px; gap: 8px; }
+  html.glass .oa-nav-links a { padding: 10px 12px; font-size: 14px; }
+}
+@media (max-width: 760px) {
+  html.glass .oa-nav { padding: 8px; row-gap: 8px; }
+  html.glass .oa-wordmark { padding-right: 13px; gap: 8px; }
+  html.glass .oa-wordmark .mark-by { font-size: 8px; letter-spacing: .06em; }
+  html.glass .oa-nav-controls { gap: 2px; }
+}
+html.glass .oa-footer { background: transparent; border-color: rgba(255, 255, 255, .08); }
+html.glass .oa-footer a, html.glass .oa-footer .fine { color: rgba(245, 235, 228, .6); }
+
+/* ── the Use page ── */
+html.glass .u-stage { border: 1px solid rgba(255, 255, 255, .22); box-shadow: var(--lg-drop); }
+html.glass .u-stage:not(.u-big):not(:fullscreen) { border-radius: 30px; }
+html.glass .u-vignette {
+  background: linear-gradient(to top, rgba(16, 13, 34, .5) 0%, transparent 26%),
+              linear-gradient(to bottom, rgba(16, 13, 34, .28), transparent 16%);
+}
+html.glass .u-top { top: 14px; left: 14px; right: 14px; }
+html.glass .u-status { padding: 6px 16px 6px 6px; }
+html.glass .u-tools { padding: 5px; }
+html.glass .u-menu, html.glass .u-panel { border-radius: 24px; top: 68px; right: 14px; }
+html.glass .u-opt { border-radius: 18px; }
+
+html.glass .u-dock { border-radius: 34px; padding: 9px; gap: 8px; }
+html.glass .u-dbtn:not([aria-pressed="true"]) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .07));
+  border-color: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28);
+}
+html.glass .u-dbtn.u-power[aria-pressed="false"] { border-color: #d4c7ff; color: #fff; }
+html.glass .u-dbtn:not(.u-flip) { border-radius: 25px; }
+html.glass .u-dock input[type="text"] {
+  border-radius: 999px; background: rgba(14, 9, 34, .38); border-color: rgba(255, 255, 255, .12);
+  box-shadow: inset 0 2px 8px rgba(5, 2, 18, .35);
+}
+html.glass .u-send:not(:disabled) {
+  background: linear-gradient(180deg, #fff, #cfc0ff); box-shadow: 0 4px 16px rgba(150, 125, 255, .45);
+}
+
+/* the side panel: a segmented control on top, speech in little panes of glass */
+html.glass .u-side { border-radius: 30px; }
+html.glass .u-tabs {
+  margin: 10px 10px 0; padding: 4px; border: 0; border-radius: 999px;
+  background: rgba(10, 6, 28, .32); box-shadow: inset 0 1px 6px rgba(5, 2, 18, .35);
+}
+html.glass .u-tab { border-radius: 999px; }
+html.glass .u-tab[aria-selected="true"] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .12));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 3px 10px rgba(9, 4, 28, .28);
+}
+html.glass .u-log .chat-line { border-radius: 22px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2); }
+html.glass .u-log .chat-line.you { background: rgba(255, 255, 255, .13); border-bottom-right-radius: 7px; }
+html.glass .u-log .chat-line.her { background: rgba(166, 143, 255, .26); border-bottom-left-radius: 7px; }
+html.glass .u-log .chat-line.sys { background: var(--u-live-soft); }
+html.glass .u-hello img { width: 68px; height: 68px; border-radius: 0; opacity: 1; filter: drop-shadow(0 10px 22px rgba(9, 4, 28, .45)); }
+html.glass .u-empty { color: rgba(243, 236, 245, .66); }
+html.glass .u-side select, html.glass .u-side input[type="text"], html.glass .u-panel select {
+  border-radius: 16px; background-color: rgba(14, 9, 34, .4); border-color: rgba(255, 255, 255, .14);
+}
+html.glass .u-switch i { box-shadow: inset 0 1px 4px rgba(5, 2, 18, .45); }
+
+/* what she is saying gets its own pane, so it reads over a bright sky */
+html.glass .u-caption .say:not(:empty) {
+  width: fit-content; max-width: min(760px, 100%); margin: 0 auto; padding: 9px 22px; border-radius: 28px;
+  background: var(--lg-sheen), var(--lg-tint); border: 1px solid var(--lg-edge); box-shadow: var(--lg-rim), var(--lg-drop);
+  -webkit-backdrop-filter: var(--lg-blur); backdrop-filter: var(--lg-blur);
+}
+
+/* ── Setup, Tools, About ── */
+html.glass .tech-card { border-radius: 30px; }
+html.glass .tech-card::before { content: none; }
+html.glass .oa-health-pop, html.glass .oa-wizard, html.glass .oa-consent { border-radius: 30px; }
+html.glass .oa-toast { border-radius: 999px; }
+html.glass .btn {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .19), rgba(255, 255, 255, .07));
+  border-color: rgba(255, 255, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32), 0 3px 12px rgba(9, 4, 28, .22);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+html.glass .btn.primary { background: linear-gradient(180deg, #fff, #d3c6ff); color: #1b1140; }
+html.glass .btn.primary:hover:not(:disabled) { background: #fff; box-shadow: 0 6px 22px rgba(150, 125, 255, .5); }
+html.glass .btn.danger { background: rgba(224, 86, 86, .2); border-color: rgba(255, 140, 140, .4); color: #ffd3d3; }
+html.glass input[type="text"], html.glass input[type="number"], html.glass input[type="password"],
+html.glass textarea, html.glass select {
+  border-radius: 16px; background-color: rgba(14, 9, 34, .42); border-color: rgba(255, 255, 255, .14);
+}
+
+/* ── touch: controls give under the finger and spring back ── */
+html.glass .u-dbtn, html.glass .u-ibtn, html.glass .u-send, html.glass .btn, html.glass .u-tab {
+  transition: background .2s ease, box-shadow .2s ease, transform .4s var(--lg-spring);
+}
+html.glass .u-dbtn:hover:not(:disabled), html.glass .u-send:hover:not(:disabled) { transform: translateY(-2px); }
+html.glass .u-dbtn:active:not(:disabled), html.glass .u-ibtn:active, html.glass .u-send:active:not(:disabled),
+html.glass .btn:active:not(:disabled), html.glass .oa-nav-links a:active { transform: scale(.92); transition-duration: .08s; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.glass * { transition-duration: .01ms; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html.glass { --lg-tint: rgba(30, 22, 62, .96); --lg-tint-deep: rgba(26, 19, 54, .98); --lg-blur: none; }
+}

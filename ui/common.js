@@ -3,15 +3,7 @@
   "use strict";
   document.documentElement.classList.add("js");
 
-  const SAKURA = `<svg class="oa-sakura" viewBox="0 0 100 100" aria-hidden="true">
-    <g fill="#c3b1ff">
-      <ellipse cx="50" cy="26" rx="11" ry="17" transform="rotate(0 50 50)"/>
-      <ellipse cx="50" cy="26" rx="11" ry="17" transform="rotate(72 50 50)"/>
-      <ellipse cx="50" cy="26" rx="11" ry="17" transform="rotate(144 50 50)"/>
-      <ellipse cx="50" cy="26" rx="11" ry="17" transform="rotate(216 50 50)"/>
-      <ellipse cx="50" cy="26" rx="11" ry="17" transform="rotate(288 50 50)"/>
-      <circle cx="50" cy="50" r="7" fill="#c8385a"/>
-    </g></svg>`;
+  const MARK = `<img class="oa-mark" src="/ui/assets/miku-avatar.svg" alt="">`;
 
   // Simple / Professional UI mode — pure CSS gating via a class on <html>.
   function uiMode() {
@@ -33,7 +25,7 @@
     el.className = "oa-nav";
     el.innerHTML = `
       <a class="oa-wordmark" href="/use" aria-label="Project Miku home">
-        ${SAKURA}
+        ${MARK}
         <span class="mark-stack">
           <span class="mark-name">Project <em>Miku</em></span>
           <span class="mark-by">A TechMindMerge product</span>
