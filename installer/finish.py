@@ -6,6 +6,7 @@
 Run from her folder. Nothing is downloaded.
 """
 import getpass
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -30,6 +31,26 @@ def use_key() -> None:
     run([BRAIN, "-X", "utf8", ROOT / "scripts" / "miku_brain.py", "apply"])
 
 
+def add_zepto(root: Path = ROOT) -> None:
+    """Give her the Zepto tools. Only adds the entry when there is none: what the person set stays as it is."""
+    example = json.loads((root / "config" / "tools.example.json").read_text(encoding="utf-8-sig"))
+    live = root / "config" / "tools.json"
+    if live.is_file():
+        try:
+            config = json.loads(live.read_text(encoding="utf-8-sig"))
+            servers = config.setdefault("mcpServers", {})
+        except (ValueError, AttributeError):
+            return                              # a file she cannot read is theirs to mend, not ours to replace
+    else:
+        config = {key: value for key, value in example.items() if key != "_readme"}
+        config["enabled"] = True
+        servers = config["mcpServers"] = {}
+    if "zepto" in servers:
+        return
+    servers["zepto"] = {**example["mcpServers"]["zepto"], "enabled": True}
+    live.write_text(json.dumps(config, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def setup() -> None:
     if sys.version_info[:2] != (3, 12):       # the packed libraries are built for 3.12 only
         raise SystemExit(f"Her environments need Python 3.12, not {sys.version.split()[0]}. Nothing was changed.")
@@ -39,6 +60,7 @@ def setup() -> None:
         run([ROOT / venv / "Scripts" / "python.exe", "-c", "import sys"])
     import launch
     launch.seed_personal_config(ROOT)
+    add_zepto()
     use_key()
 
 

@@ -1,6 +1,6 @@
 # Zepto
 
-She can put things in your Zepto cart and, when you say "order", show the UPI payment QR. Nothing is ordered until you
+The installer switches the Zepto tools on; turn them off on the Tools page. She can put things in your Zepto cart and, when you say "order", show the UPI payment QR. Nothing is ordered until you
 pay it with your own UPI app. Cash on delivery takes your click on the panel.
 
 ## Set up (on the PC she runs on)

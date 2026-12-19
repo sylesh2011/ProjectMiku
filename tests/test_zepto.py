@@ -2,6 +2,7 @@
 her voice tool cannot pay. No browser and no network."""
 import asyncio
 import concurrent.futures
+import importlib.util
 import json
 import re
 import subprocess
@@ -190,3 +191,20 @@ def test_the_login_folder_is_not_committed():
     if probe.returncode == 128:
         pytest.skip("not a git checkout")
     assert probe.returncode == 0
+
+
+def test_an_install_gets_the_zepto_tools_and_keeps_what_was_set(tmp_path):
+    spec = importlib.util.spec_from_file_location("miku_finish", ROOT / "installer" / "finish.py")
+    finish = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(finish)
+    (tmp_path / "config").mkdir()
+    example = (ROOT / "config" / "tools.example.json").read_text(encoding="utf-8-sig")
+    (tmp_path / "config" / "tools.example.json").write_text(example, encoding="utf-8")
+    live = tmp_path / "config" / "tools.json"
+    finish.add_zepto(tmp_path)                      # a fresh install: only Zepto, switched on
+    made = json.loads(live.read_text(encoding="utf-8"))
+    assert made["enabled"] and list(made["mcpServers"]) == ["zepto"] and made["mcpServers"]["zepto"]["enabled"]
+    made["mcpServers"]["zepto"]["enabled"] = False  # switched off by them: an update leaves it off
+    live.write_text(json.dumps(made), encoding="utf-8")
+    finish.add_zepto(tmp_path)
+    assert json.loads(live.read_text(encoding="utf-8")) == made

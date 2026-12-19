@@ -9,9 +9,9 @@
 [Setup]
 AppId={{6C1E8B0A-4C1D-4B57-9D0E-2B8A7F1C9E31}
 AppName=Project Miku
-AppVersion=1.0
+AppVersion=3.0
 AppPublisher=TechMindMerge
-AppPublisherURL=https://github.com/zeekk0/OpenAmika
+AppPublisherURL=https://github.com/sylesh2011/ProjectMiku
 ; per user: she writes her memory and logs into her own folder
 PrivilegesRequired=lowest
 DefaultDirName={localappdata}\ProjectMiku
@@ -55,6 +55,8 @@ Type: filesandordirs; Name: "{app}\avatar\models\Host"
 ; the key does not stay behind; her memories do (delete the folder to remove them too)
 Type: files; Name: "{app}\brain\.env"
 Type: files; Name: "{app}\config\openai_compat.json"
+; nor their Zepto login
+Type: filesandordirs; Name: "{app}\brain\zepto_profile"
 Type: filesandordirs; Name: "{app}\logs"
 Type: filesandordirs; Name: "{app}\.cache"
 
