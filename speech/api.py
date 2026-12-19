@@ -995,6 +995,35 @@ async def _build_f_control(request, route, action, allowed_fields, max_body=8192
             _wipe_in_progress = False
 
 
+# Zepto (brain/zepto.py): her address, his mobile number and OTP and his cart, so only for a page on this PC. A gate of
+# its own: it touches nothing of hers, and she keeps talking while the browser works.
+_zepto_gate = {"busy": False, "message": "Zepto is still working on the last step."}
+_ZEPTO_FIELDS = ("ok", "available", "working", "logged_in", "area", "items", "total", "otp_wanted", "results",
+                 "added", "removed", "using",
+                 "checkout", "qr", "screen", "ordered", "pay")
+
+
+@app.get("/api/build_f/zepto")
+async def build_f_zepto_status(request: Request):
+    _tools_this_pc_only(request)
+    try:
+        async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=10)) as client:
+            async with client.get(HANE_URL.rstrip("/") + "/api/build_f/zepto", allow_redirects=False) as response:
+                if response.status != 200:
+                    raise ValueError("no Zepto")
+                payload = await response.json()
+        return {key: payload.get(key) for key in _ZEPTO_FIELDS}
+    except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, AttributeError):
+        raise HTTPException(status_code=503, detail="Zepto is not available.") from None
+
+
+@app.post("/api/build_f/zepto")
+async def build_f_zepto_action(request: Request):
+    _tools_this_pc_only(request)
+    return await _build_f_control(request, "/api/build_f/zepto", "zepto", _ZEPTO_FIELDS, max_body=2048,
+                                  gate=_zepto_gate, timeout=100)
+
+
 @app.post("/api/build_f/meter/reset")
 async def build_f_meter_reset(request: Request):
     return await _build_f_control(request, "/api/build_f/meter/reset", "reset-meter", ("ok", "usage", "display_window"))

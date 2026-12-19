@@ -1124,9 +1124,9 @@
   }
 
   // ── the agent avatar ──
-  // The paper-doll "host" model (registry role "agent") stands in for her helpers: Hermes, nanoMuse.
-  // It shares the stage, bottom-right by default, and plays motions retargeted from her recordings
-  // (avatar/retarget_motions.py): idle* / talk* / listen* / think* / happy* / worried* / surprise*.
+  // A figure beside her stands in for her helpers: Hermes, nanoMuse. It is the puppy drawn in helper.js, unless
+  // avatar/models/ has a model of its own for the job (registry role "agent"), which then plays its motions:
+  // idle* / talk* / listen* / think* / happy* / worried* / surprise*. Bottom-right of the stage by default.
   const AGENT_STATES = {
     idle: ["idle"], working: ["think", "idle"], talk: ["talk", "happy"], listen: ["listen", "idle"],
     happy: ["happy", "talk"], worried: ["worried", "listen"], surprise: ["surprise", "listen"],
@@ -1140,7 +1140,7 @@
     if (agent.model) return Promise.resolve(true);
     if (agent.loading) return agent.loading;
     const opt = registry.find((m) => m.role === "agent");
-    if (!opt) return Promise.resolve(false);
+    if (!opt) return Promise.resolve(loadHelper());
     agent.loading = (async () => {
       if (!areaEl || !canvasEl) { agent.loading = null; return false; }   // before init(): init() loads it
       ensurePixiApp();
@@ -1176,6 +1176,23 @@
     return agent.loading;
   }
 
+  function loadHelper() {
+    // an empty registry means the models are not listed yet: init() asks again once they are
+    if (!window.MikuHelper || !areaEl || !canvasEl || !registry.length) return false;
+    ensurePixiApp();
+    const figure = window.MikuHelper.create(areaEl, canvasEl);
+    agent.opt = { id: "helper-puppy", stage: { scale: 0.3, nx: 0.83, ny: 0.66, head_y: 0.14 } };
+    agent.model = figure; agent.baseW = figure.baseW; agent.baseH = figure.baseH;
+    repositionAgent();
+    startAgentLoop();
+    if (agent.visible) showAgentNow();
+    return true;
+  }
+
+  function agentShowMood() {          // the drawn figure has no motions: it is told its state
+    if (agent.model && agent.model.setState) agent.model.setState(agent.state);
+  }
+
   function agentPlacement() {
     const cfg = (agent.opt && agent.opt.stage) || {};
     return { scale: cfg.scale || 0.42, nx: cfg.nx != null ? cfg.nx : 0.84, ny: cfg.ny != null ? cfg.ny : 0.70 };
@@ -1192,7 +1209,14 @@
       const v = saved && JSON.parse(saved);
       if (v && v.sh > 0) { s = (h * v.sh) / agent.baseH; x = v.nx * w; y = v.ny * h; }
     } catch (_) {}
-    if (!(s > 0)) { const d = agentPlacement(); s = (h * d.scale) / agent.baseH; x = w * d.nx; y = h * d.ny; }
+    if (!(s > 0)) {
+      const d = agentPlacement(); s = (h * d.scale) / agent.baseH; x = w * d.nx; y = h * d.ny;
+      if (m.isHelper) {                               // a narrow stage: smaller, and wholly on it
+        s = Math.min(s, (w * 0.34) / agent.baseW);
+        x = Math.min(x, w - (agent.baseW * s) / 2 - 8);
+        y = Math.min(y, h - (w < 600 ? 150 : 96) - (agent.baseH * s) / 2);   // above the dock (two rows when narrow)
+      }
+    }
     m.scale.set(s, s); m.x = x; agent.homeY = y; m.y = y + agent.slide;
   }
 
@@ -1216,6 +1240,7 @@
     const m = agent.model;
     if (!m) return;
     agent.shown = true; m.visible = true;
+    agentShowMood();
     if (!agentMotionPlaying()) agentPlay(agentPick(agent.state));
   }
 
@@ -1231,6 +1256,7 @@
     if (agent.alpha !== alphaTarget) {
       agent.alpha += (alphaTarget - agent.alpha) * 0.14;
       if (Math.abs(agent.alpha - alphaTarget) < 0.02) agent.alpha = alphaTarget;
+      if (m.setAlpha) m.setAlpha(agent.alpha);
       try {
         const r = m.internalModel && m.internalModel.renderer;
         if (r && typeof r.setModelColor === "function") r.setModelColor(1, 1, 1, agent.alpha);
@@ -1272,6 +1298,7 @@
       if (!agent.model || !agent.shown) return;
       if (agent.state !== agent.base && agent.stateUntil && Date.now() > agent.stateUntil) {
         agent.state = agent.base; agent.stateUntil = 0;
+        agentShowMood();
       }
       if (!agentMotionPlaying()) agentPlay(agentPick(agent.state));
     }, 250);
@@ -1280,11 +1307,13 @@
   function setAgentBase(state) {           // what it does when nobody has the word: "idle" or "working"
     agent.base = AGENT_STATES[state] ? state : "idle";
     if (!agent.stateUntil) agent.state = agent.base;
+    agentShowMood();
   }
 
   function setAgentState(state, ms) {      // a passing mood; back to the base state after ms
     if (!AGENT_STATES[state]) return;
     agent.state = state; agent.stateUntil = Date.now() + (ms || 3000);
+    agentShowMood();
     if (agent.model && agent.shown) agentPlay(agentPick(state));
   }
 

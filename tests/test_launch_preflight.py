@@ -401,21 +401,21 @@ def test_a_helpers_row_names_its_address_by_scheme_host_and_port_only(fresh):
     assert "PLANTED" not in agent.light(0)[2] and agent.light(0)[2].endswith(f"http://127.0.0.1:{closed}")
 
 
-def test_the_paper_doll_row(fresh):
+def test_the_helper_figure_row(fresh):
     cfg = example_cfg(fresh)
     models = fresh / "avatar" / "models"
     install_model(models)                                                # her own model
     hermes = tools_with("hermes", {"env": {"HERMES_URL": f"http://127.0.0.1:{free_port()}"}})
     assert launch.paper_doll(cfg, None) == (None, None)                  # no agent, no doll: nothing to say
     level, detail = launch.paper_doll(cfg, hermes)
-    assert level == "warn" and '"role": "agent"' in detail and "setup_tts.py" in detail
+    assert level == "ok" and "puppy" in detail                           # no model for the job: the drawn one
     assert launch.paper_doll(cfg, {**hermes, "enabled": False}) == (None, None)    # the tool layer is off
     install_model(models, "Host", role="agent")
     assert launch.paper_doll(cfg, hermes) == ("ok", "Host · 1 motions — stands in for her helpers on the Use page")
     assert launch.paper_doll(cfg, None)[1].endswith("shown beside her while a task agent is switched on (Tools page)")
     services, held, agents = launch.start_plan(cfg, hermes)
     got = checks(launch.preflight(cfg, None, None, hermes, None, services, agents, [], held_iot=held))
-    assert got["paper doll"][0] == "ok" and got["Live2D model"][1].startswith("Amika (")      # the doll is not her body
+    assert got["helper figure"][0] == "ok" and got["Live2D model"][1].startswith("Amika (")      # the doll is not her body
 
 
 def test_the_shipped_tools_example_starts_the_helpers_from_their_documented_homes(fresh, monkeypatch):

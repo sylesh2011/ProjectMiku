@@ -1123,6 +1123,8 @@ def extract_deep_contract(raw: str, blurt: Optional[str] = None, repeat_filter: 
             cuts.append((said, kept))
         if text:
             segments.append({"text": text, "tone": f["tone"]})
+    if repeat_filter_on() if repeat_filter is None else repeat_filter:
+        segments = drop_said_twice(segments)
     speech = " ".join(strip_sfx(s["text"]).strip() for s in segments).strip()
     speech = " ".join(speech.split())
     after = masked[think_m.end():] if think_m else masked
@@ -1136,6 +1138,30 @@ def extract_deep_contract(raw: str, blurt: Optional[str] = None, repeat_filter: 
     thought = "\n".join(thought_lines).strip()
     return {"segments": segments, "speech": speech, "thought": thought,
             "needs_help": bool(HELP_RE.search(raw)), "wants_continue": bool(CONTINUE_RE.search(raw))}
+
+
+# Project Miku: a model sometimes writes the same sentence several times in one reply. The voice says it once
+# (speech/api.py, "skip a repeated sentence"), so what is written and remembered has it once too.
+_SENTENCE_END_RE = re.compile(r"(?<=[.!?])(?=\s)|(?<=[。！？])")
+SAID_TWICE_MIN = 12          # letters and spaces; anything shorter ("No. No.") may well be meant
+
+
+def drop_said_twice(segments: list) -> list:
+    """The reply's segments without the sentences an earlier one of them already said; one left empty goes."""
+    seen, out = set(), []
+    for segment in segments:
+        kept = []
+        for sentence in _SENTENCE_END_RE.split(segment["text"]):
+            said = " ".join(re.findall(r"\w+", strip_sfx(sentence).lower()))
+            if len(said) >= SAID_TWICE_MIN:
+                if said in seen:
+                    continue
+                seen.add(said)
+            kept.append(sentence)
+        text = "".join(kept).strip()
+        if text:
+            out.append({**segment, "text": text})
+    return out
 
 
 # ------------------------------------------------------------- surface text
@@ -1172,6 +1198,21 @@ def norm_mode(s: str, reply: str, status: str = "ok") -> str:
     return mode
 
 
+# Project Miku: her quick-reply model sometimes invents an instruction to itself in double square brackets and writes
+# a field behind it ("[[CRITICAL: ...]]status: ok"). With no "reply:" line, that whole line was read out.
+_LEAKED_RE = re.compile(r"\[\[.*?\]\]")
+
+
+def unlabelled_line(line: str) -> str:
+    """What may be said of a line of the quick reply that is no field: not the double-bracketed text, and not a field
+    that stands behind it or behind a tone tag (a "reply:" there gives what it says)."""
+    rest = _LEAKED_RE.sub("", line).strip()
+    field = _FIELD_LINE_RE.match(TAG_RE.sub("", rest).strip())
+    if field:
+        return field.group(2).strip() if field.group(1).lower() == "reply" else ""
+    return rest
+
+
 def parse_surface(raw: str) -> dict:
     """status / tone / mode / reply. `reply` is one line. `speak_filler` is True
     whenever there is a reply line to speak (also in think mode: it is spoken and
@@ -1184,8 +1225,10 @@ def parse_surface(raw: str) -> dict:
             key = m.group(1).lower()
             if key not in fields:
                 fields[key] = m.group(2).strip()
-        elif not first_free_line and line.strip() and not TAG_RE.fullmatch(line.strip()):
-            first_free_line = line.strip()
+        elif not first_free_line:
+            said = unlabelled_line(line)
+            if said and not TAG_RE.fullmatch(said):
+                first_free_line = said
     reply = fields.get("reply", "")
     if "reply" not in fields and first_free_line:
         reply = first_free_line

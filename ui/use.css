@@ -376,3 +376,26 @@ html.pet .pet-bar .u-dbtn .u-i { width: 18px; height: 18px; }
   html.pet .pet-bar { gap: 4px; padding: 6px; }
   html.pet .pet-bar .u-dbtn { width: 32px; height: 32px; }
 }
+
+/* Settings → Zepto */
+.u-zp-note { margin: 0 0 12px; font-size: 12.5px; color: var(--u-muted); }
+.u-zp-note.bad { color: #ff9c9c; }
+.u-zp-list { display: grid; gap: 8px; margin-bottom: 12px; }
+.u-zp-list:empty { display: none; }
+.u-zp-place { text-align: left; white-space: normal; height: auto; }
+.u-zp-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 13.5px; }
+.u-zp-row small { display: block; color: var(--u-muted); }
+.u-zp-row .u-btn { flex: none; }
+.u-zp-total { font-weight: 700; }
+.u-zp-actions { flex-wrap: wrap; margin-bottom: 16px; }
+.u-zp-home { margin-bottom: 14px; }
+.u-zp-qr { width: 100%; max-width: 260px; justify-self: center; border-radius: 12px; background: #fff; padding: 8px; }
+.u-zp-screen { width: 100%; border-radius: 12px; }
+.u-zp-pop {
+  position: fixed; z-index: 1000; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(340px, calc(100vw - 24px)); max-height: calc(100vh - 24px); overflow: auto;
+  display: grid; gap: 10px; justify-items: center; text-align: center; padding: 18px;
+  border-radius: 22px; background: rgba(22, 14, 48, .97); color: var(--u-text); font: 15px var(--u-font);
+  border: 1px solid var(--u-line-2); box-shadow: 0 24px 70px rgba(0, 0, 0, .6);
+}
+.u-zp-pop .u-zp-note { margin: 0; }

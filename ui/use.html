@@ -197,6 +197,28 @@
         <label class="u-field"><span>Microphone</span><select id="micSelect"><option value="">System default</option></select></label>
         <label class="u-field"><span>Camera</span><select id="camSelect"><option value="">System default</option></select></label>
         <label class="u-field" id="speakerField"><span>Speaker</span><select id="speakerSelect"><option value="">System default</option></select></label>
+        <!-- Zepto (ui/zepto.js): shown only on this PC, when the brain has it -->
+        <section id="zeptoCard" hidden>
+          <div class="u-section-h">Zepto</div>
+          <p class="u-zp-note" id="zpStatus" role="status"></p>
+          <button type="button" class="u-btn u-zp-home" id="zpHomeBtn" hidden>Deliver to my saved Home address</button>
+          <label class="u-field"><span>Or another area</span>
+            <span class="u-inline"><input type="text" id="zpArea" placeholder="Street or area, city" autocomplete="off"><button type="button" class="u-btn" id="zpAreaBtn">Find</button></span></label>
+          <div class="u-zp-list" id="zpAreaList"></div>
+          <div id="zpLogin">
+            <label class="u-field"><span>Mobile number</span>
+              <span class="u-inline"><input type="text" id="zpPhone" inputmode="tel" autocomplete="off" maxlength="16"><button type="button" class="u-btn" id="zpOtpBtn">Send OTP</button></span></label>
+            <label class="u-field" id="zpOtpRow" hidden><span>OTP from Zepto</span>
+              <span class="u-inline"><input type="text" id="zpOtp" inputmode="numeric" autocomplete="one-time-code" maxlength="8"><button type="button" class="u-btn" id="zpLoginBtn">Log in</button></span></label>
+          </div>
+          <button type="button" class="u-btn" id="zpLogoutBtn" hidden>Forget my Zepto login</button>
+          <div class="u-zp-list" id="zpCart"></div>
+          <button type="button" class="u-btn u-zp-home" id="zpPayBtn" hidden>Checkout</button>
+          <div class="u-zp-list" id="zpPay"></div>
+          <div class="u-zp-list" id="zpPaid" role="status"></div>
+          <p class="u-zp-note">She only fills the cart. Paying is yours: only your click here or in the Zepto window.</p>
+          <div class="u-inline u-zp-actions"><button type="button" class="u-btn" id="zpCartBtn">Refresh cart</button><button type="button" class="u-btn" id="zpShowBtn">Open in Zepto window</button></div>
+        </section>
         <details class="u-details" data-pro>
           <summary>Advanced: cue &amp; context injection</summary>
           <label class="u-field"><span>Deep cue (she reacts without you speaking)</span>
@@ -267,8 +289,10 @@
 <script src="/ui/vendor/pixi-legacy.min.js"></script>
 <script src="/ui/vendor/cubism4.min.js"></script>
 <script src="/ui/common.js"></script>
+<script src="/ui/helper.js"></script>
 <script src="/ui/live2d-engine.js"></script>
 <script src="/ui/use.js"></script>
+<script src="/ui/zepto.js"></script>
 <script src="/ui/glass.js"></script>
 </body>
 </html>

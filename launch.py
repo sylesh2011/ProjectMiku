@@ -1807,9 +1807,9 @@ def agents_switched_on(tools):
 
 
 def paper_doll(cfg, tools):
-    """(level, detail) for the paper doll that stands in for her helpers (the first model whose banks.json says
-    "role": "agent"; scripts/setup_tts.py installs the paper doll into avatar/models/Host), or (None, None) when there is
-    none and no task agent is on, so nobody misses it."""
+    """(level, detail) for the figure that stands in for her helpers: the first model whose banks.json says
+    "role": "agent", else the puppy drawn in ui/helper.js. (None, None) when there is no such model and no task agent
+    is on, so there is nothing to say."""
     on = agents_switched_on(tools)
     dolls = [(folder, motions) for folder, _, role, motions in avatar_folders() if role == 'agent']
     if dolls:
@@ -1817,9 +1817,7 @@ def paper_doll(cfg, tools):
         return 'ok', (f'{folder.name} · {motions} motions — ' + ('stands in for her helpers on the Use page' if on else
                       'shown beside her while a task agent is switched on (Tools page)'))
     if on:
-        return 'warn', (f'a task agent is switched on, but avatar/models/ has no paper doll (a model whose banks.json says '
-                        f'"role": "agent"): her helpers get no stand-in and no speech bubbles on the Use page — run '
-                        f'{setup_tts_command(cfg)} (it installs the paper doll with her Live2D model)')
+        return 'ok', 'the puppy (ui/helper.js) stands in for her helpers on the Use page'
     return None, None
 
 
@@ -2091,7 +2089,7 @@ def preflight(cfg, emb, vis, tools, tools_error, services, agents, procs, deep=F
         report.add(level, name, detail)
     level, detail = paper_doll(cfg, None if tools_error else tools)
     if level:
-        report.add(level, 'paper doll', detail)
+        report.add(level, 'helper figure', detail)
     for svc in services:
         if svc.name == 'tts':
             continue

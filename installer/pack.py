@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 MARKER = ".miku-stage"                      # only a folder that carries this is ever deleted
 EXTRA_DIRS = ("envs/brain", "envs/speech", "envs/embed", "vendor/tts-engine", "speech/models",
-              "avatar/models/Miku", "avatar/models/MikuCasual", "avatar/models/Host", "avatar/stage",
+              "avatar/models/Miku", "avatar/models/MikuCasual", "avatar/stage",
               ".cache/huggingface")
 VENVS = ("envs/brain", "envs/speech", "envs/embed", "vendor/tts-engine/.venv")
 SKIP_PREFIXES = ("tests/", ".github/", "vendor/tts-engine/cache/", "vendor/tts-engine/downloads/",

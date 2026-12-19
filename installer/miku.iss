@@ -47,6 +47,10 @@ Name: "{autodesktop}\Project Miku"; Filename: "{app}\Start_ProjectMiku.bat"; Wor
 [Run]
 Filename: "{app}\Start_ProjectMiku.bat"; Description: "Start her now"; WorkingDir: "{app}"; Flags: postinstall skipifsilent shellexec nowait
 
+[InstallDelete]
+; the paper doll earlier versions installed: the puppy in ui/helper.js took its place
+Type: filesandordirs; Name: "{app}\avatar\models\Host"
+
 [UninstallDelete]
 ; the key does not stay behind; her memories do (delete the folder to remove them too)
 Type: files; Name: "{app}\brain\.env"

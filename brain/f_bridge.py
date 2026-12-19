@@ -1285,6 +1285,12 @@ def install(g):
         # a failure here must never block the brain from starting.
         print(f"[tools] not installed: {tools_error}")
     try:
+        # Zepto: the Settings panel and her cart tool (zepto_mcp.py); the browser starts only when one is used.
+        import zepto
+        zepto.register(g["app"], g["request"], g["jsonify"])
+    except Exception as zepto_error:
+        print(f"[zepto] not installed: {zepto_error}")
+    try:
         # The built-in advisor of the messengers service (chime-in, the post check): POST /api/build_f/advise.
         from f_advise import install_advise
         install_advise(g,cfg.get('advise_per_hour'))

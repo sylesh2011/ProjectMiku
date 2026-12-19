@@ -241,8 +241,8 @@ helper's side:
 | nothing going on | idle (`idle*`) |
 
 Drag the doll to move it and use the mouse wheel to resize it (kept per browser); **Re-center** puts it back.
-Without a paper doll the helpers still work, but they have no stand-in and no speech bubbles: you hear her relays,
-and the Use page's **Her helpers** card (and, in Professional mode, the **Tool dialogue** card) shows the rest.
+The figure is a puppy drawn in `ui/helper.js`; its ears, eyes and tail follow the moods in the table above (the names
+in brackets are the motions a model of your own would play).
 Your own doll: any Cubism model folder in `avatar/models/` whose `banks.json` says `"role": "agent"`, with motions
 named by those prefixes (`avatar/models/README.md`).
 

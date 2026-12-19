@@ -65,9 +65,10 @@ download. The browser still needs to prepare the model for rendering on each new
 ## The agent avatar (`role: agent`)
 
 One model folder may stand in for her helpers (Hermes, nanoMuse) instead of being a model she wears.
-Project Miku's own is the paper doll, `avatar/models/Host/`, which `scripts/setup_tts.py` installs with her
-model (summary row `paper doll Host`; `--skip-paper-doll` leaves it out). Any other model can take its place;
-mark it in its `banks.json`:
+Project Miku's own is a puppy, drawn in `ui/helper.js`, which stands there when no folder has that role.
+A model folder takes its place when its `banks.json` says so. `scripts/setup_tts.py` puts one in
+`avatar/models/Host/` with her model (the paper doll from the upstream project, under its own license); run it
+with `--skip-paper-doll` to keep the puppy.
 
 ```json
 { "config": { "display_name": "Host (agent avatar)", "role": "agent",

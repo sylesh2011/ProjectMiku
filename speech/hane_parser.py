@@ -454,8 +454,10 @@ class SurfaceSpeechExtractor:
                 self._reply_fed = end
                 self._reply_done = True
                 self._emit_sfx(self._sfx.flush(), out)
-        elif self._free_line is None and line.strip() and not TAG_RE.fullmatch(line.strip()):
-            self._free_line = line.strip()
+        elif self._free_line is None:
+            said = _contract.unlabelled_line(line)
+            if said and not TAG_RE.fullmatch(said):
+                self._free_line = said
 
     def _partial_line(self, out: Parts) -> None:
         if self._reply_done or "reply" in self._fields:

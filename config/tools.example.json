@@ -8,6 +8,23 @@
     "poll_interval_s": 2.5
   },
   "mcpServers": {
+    "zepto": {
+      "command": "python",
+      "args": [
+        "zepto_mcp.py"
+      ],
+      "cwd": "../brain",
+      "enabled": false,
+      "persona_note": "Zepto: {user_name}'s groceries, your own tools, never Hermes. 'Order X': order_with_upi puts the UPI QR on his screen; nothing is ordered until he pays it. 'Add X to the cart': add_to_cart. Call the tool again every time, even if it failed before. Never say something is ordered, paid, added or unavailable unless a tool said so. Cash on delivery is only for his click on the panel. deliver_to Home picks his saved address. White Monster means Monster Energy Ultra.",
+      "tools": {
+        "add_to_cart": "auto",
+        "order_with_upi": "auto",
+        "deliver_to": "auto",
+        "search_zepto": "auto",
+        "view_cart": "auto",
+        "remove_from_cart": "auto"
+      }
+    },
     "hermes": {
       "command": "python",
       "args": ["-m", "miku_agents", "hermes"],
